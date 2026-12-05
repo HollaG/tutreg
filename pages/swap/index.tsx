@@ -81,7 +81,6 @@ import {
   encodeLessonTypeToShorthand,
 } from "../../lib/functions";
 
-import { requestComm } from "../../lib/requestor";
 import { miscActions } from "../../store/misc";
 import { userActions } from "../../store/user";
 import { ClassDB } from "../../types/db";
@@ -102,7 +101,7 @@ import CTA_GENERAL, { PlayIcon } from "../../components/CTA_general";
 
 import SwapImage from "../../public/assets/swap_illustration.svg";
 import RequestButton from "../../components/Swap/RequestButton";
-import { FullInfo } from "./create";
+import { FullInfo } from "../../types/swap";
 import RequestAlert from "../../components/Swap/RequestAlert";
 import { doc, onSnapshot } from "firebase/firestore";
 import { fireDb } from "../../firebase";

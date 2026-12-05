@@ -25,7 +25,7 @@ import {
     TbCornerDownRight,
 } from "react-icons/tb";
 import { convertDayToAbbrev } from "../../lib/functions";
-import { HalfInfo, FullInfo } from "../../pages/swap/create";
+import { HalfInfo, FullInfo } from "../../types/swap";
 import { ClassOverview } from "../../types/types";
 import SwapArrows from "./SwapArrows";
 

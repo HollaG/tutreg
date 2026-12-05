@@ -6,7 +6,7 @@ import {
     createUserWithEmailAndPassword,
 } from "firebase/auth";
 import { collection, doc, getFirestore, setDoc } from "firebase/firestore";
-import { FullInfo } from "../pages/swap/create";
+import { FullInfo } from "../types/swap";
 
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries

@@ -20,7 +20,6 @@ import {
   encodeLessonTypeToShorthand,
   formatTimeElapsed,
 } from "../../lib/functions";
-import swap from "../../pages/swap";
 import user from "../../store/user";
 import Card from "../Card/Card";
 import UserDisplay from "../User/UserDisplay";
@@ -35,7 +34,7 @@ import Timetable from "../ReusableTimetable/Timetable";
 import SwapCodeIndicator from "./SwapModuleCodeIndicator";
 import { GetSwapClassesData } from "../../pages/api/swap/[swapId]";
 import { useEffect, useState } from "react";
-import { FullInfo } from "../../pages/swap/create";
+import { FullInfo } from "../../types/swap";
 const CustomCardProps = {
   _hover: {
     boxShadow: "lg",

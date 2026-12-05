@@ -3,7 +3,7 @@ import { TelegramUser } from "telegram-login-button";
 import { canBeBidFor } from "../lib/functions";
 import { Data } from "../pages/api/import";
 import { ModuleCodeLessonType, ClassOverview } from "../types/types";
-import { FullInfo, HalfInfo } from "../pages/swap/create";
+import { FullInfo, HalfInfo } from "../types/swap";
 
 const loadState = () => {
   try {

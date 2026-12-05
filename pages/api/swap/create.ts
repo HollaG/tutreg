@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { TelegramUser } from "telegram-login-button";
 import executeQuery from "../../../lib/db";
 import { LessonType } from "../../../types/modules";
-import { FullInfo } from "../../swap/create";
+import { FullInfo } from "../../../types/swap";
 import { SendMessageRequest, UserEvent } from "../../../types/botServer";
 import { sendTelegramAlert } from "../../../lib/botServer";
 

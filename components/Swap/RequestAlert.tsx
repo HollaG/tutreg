@@ -13,8 +13,7 @@ import {
   FormControl,
   Text,
 } from "@chakra-ui/react";
-import swap from "../../pages/swap";
-import { FullInfo } from "../../pages/swap/create";
+import { FullInfo } from "../../types/swap";
 import { ClassSwapRequest } from "../../types/types";
 import { useState } from "react";
 

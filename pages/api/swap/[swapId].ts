@@ -15,7 +15,8 @@ import {
   ClassSwapFor,
   ClassSwapRequest,
 } from "../../../types/types";
-import { convertToTimetableList, FullInfo, HalfInfo } from "../../swap/create";
+import { convertToTimetableList } from "../../../lib/functions";
+import { FullInfo, HalfInfo } from "../../../types/swap";
 import { sendTelegramAlert } from "../../../lib/botServer";
 import { UserEvent } from "../../../types/botServer";
 

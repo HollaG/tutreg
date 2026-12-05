@@ -76,7 +76,7 @@ import { TimetableLessonEntry } from "../../types/timetable";
 import Timetable from "../../components/ReusableTimetable/Timetable";
 import { GetSwapDataResponse, SwapData } from "../api/swap";
 import SwapCodeIndicator from "../../components/Swap/SwapModuleCodeIndicator";
-import { FullInfo } from "./create";
+import { FullInfo } from "../../types/swap";
 import { LessonType } from "../../types/modules";
 import RequestButton from "../../components/Swap/RequestButton";
 import { doc, onSnapshot } from "firebase/firestore";

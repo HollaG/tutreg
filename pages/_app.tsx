@@ -1,31 +1,18 @@
 import "../styles/globals.css";
 import type { AppProps } from "next/app";
-import {
-  Box,
-  ChakraProvider,
-  Container,
-  extendTheme,
-  Flex,
-} from "@chakra-ui/react";
+import { Box, ChakraProvider, Flex } from "@chakra-ui/react";
 import Nav from "../components/Navbar";
 import store from "../store";
-import { Provider, useDispatch } from "react-redux";
-import { DndContext } from "@dnd-kit/core";
+import { Provider } from "react-redux";
 import Footer from "../components/Footer";
-import { StepsStyleConfig as Steps } from "chakra-ui-steps";
 import LogInModal from "../components/Modal/LogInModal";
-import path from "path";
 import Head from "next/head";
-import { useRouter } from "next/router";
-import { useEffect } from "react";
-import { classesActions } from "../store/classesReducer";
 import Helper from "../components/Helper";
 
 import "@fontsource/lexend";
 import "@fontsource/inter";
 import theme from "../theme/theme";
 import Script from "next/script";
-import { ContainedPage } from "../components/PageWrap/ContainedPage";
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
@@ -163,7 +150,6 @@ function MyApp({ Component, pageProps }: AppProps) {
           media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
         />
       </Head>
-      <DndContext>
         <Provider store={store}>
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-9RW9HSMN26"
@@ -188,7 +174,6 @@ function MyApp({ Component, pageProps }: AppProps) {
           </Flex>
           <LogInModal />
         </Provider>
-      </DndContext>
     </ChakraProvider>
   );
 }

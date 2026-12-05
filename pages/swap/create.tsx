@@ -34,7 +34,6 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { Select } from "chakra-react-select";
-// import { Step, Steps, useSteps } from "chakra-ui-steps";
 import type { NextPage } from "next";
 import NextLink from "next/link";
 import {
@@ -61,12 +60,13 @@ import { useRouter } from "next/router";
 
 import { miscActions } from "../../store/misc";
 import { LessonType } from "../../types/modules";
+import { FullInfo, HalfInfo } from "../../types/swap";
+import { convertToTimetableList } from "../../lib/functions";
 import Timetable from "../../components/ReusableTimetable/Timetable";
 import React from "react";
 
 import { classesActions, ClassState } from "../../store/classesReducer";
 import { TimetableLessonEntry } from "../../types/timetable";
-import { Steps } from "chakra-ui-steps";
 import { TbArrowDown, TbArrowNarrowRight } from "react-icons/tb";
 import SwapCodeIndicator from "../../components/Swap/SwapModuleCodeIndicator";
 import { TelegramUser } from "telegram-login-button";
@@ -107,32 +107,6 @@ const generateOptionsForModule = (classes: ClassDB[]) => {
 const CURRENT_CLASS_COLOR = "orange.500";
 const DESIRED_CLASS_COLOR = "teal.500";
 
-/**
- * Converts the result of the API call into an array to be
- * displayed in the timetable, with each element being an objecty
- * representing the class, containing an array of the possible classes
- * per moduleCode/LessonType/ClassNo.
- *
- * (Some classNos might have more than 1 class / lesson)
- *
- * @param param0
- * @returns
- */
-export const convertToTimetableList = (data: GroupedByClassNo) => {
-  return Object.keys(data)
-    .filter((classNo) => data[classNo].length !== 0)
-    .map((classNo) => {
-      const classes = data[classNo];
-      return {
-        classNo,
-        moduleCode: classes[0].moduleCode,
-        lessonType: classes[0].lessonType,
-        moduleName: classes[0].moduleName,
-        size: classes[0].size,
-        classes,
-      };
-    });
-};
 const Step1: React.FC<{
   nextStep: () => void;
   prevStep: () => void;
@@ -655,14 +629,6 @@ const Step3: React.FC<{
     );
   };
 
-export type HalfInfo = {
-  moduleCode: string;
-  lessonType: LessonType;
-};
-export type FullInfo = HalfInfo & {
-  classNo: string;
-  isTA?: boolean;
-};
 const CreateSwap: NextPage = () => {
   // Stepper control
   const stepsControl = useSteps({
