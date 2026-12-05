@@ -208,14 +208,11 @@ export default function Nav() {
                 aria-label="Go back"
               />
             </Center>
-            <NextLink passHref href={"/"}>
-              {/* <Link>ModRank 🔢</Link> */}
-              <Link>
-                <Heading fontSize="lg" lineHeight={"40px"}>
-                  TutReg
-                </Heading>
-              </Link>
-            </NextLink>
+            <Link as={NextLink} href="/">
+              <Heading fontSize="lg" lineHeight={"40px"}>
+                TutReg
+              </Heading>
+            </Link>
           </Flex>
 
           <Flex alignItems={"center"}>

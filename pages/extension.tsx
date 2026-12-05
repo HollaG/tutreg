@@ -26,7 +26,6 @@ import { NextPage } from "next";
 import Card from "../components/Card/Card";
 import FancyCard from "../components/Card/FancyCard";
 import FullWidth from "../components/Containers/FullWidth";
-import NextImage from "next/image";
 import { ContainedPage } from "../components/PageWrap/ContainedPage";
 const Extension: NextPage = () => {
   const { activeStep } = useSteps({
