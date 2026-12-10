@@ -29,7 +29,7 @@ const RequestAlert = ({
   swap: ClassSwapRequest | null;
   onClose: () => void;
   isOpen: boolean;
-  cancelRef: React.RefObject<HTMLButtonElement>;
+  cancelRef: React.RefObject<HTMLButtonElement | null>;
   onConfirm: (comments: string) => void;
 }) => {
   const [comments, setComments] = useState<string>("");
