@@ -11,7 +11,7 @@ import { Alert, AlertIcon, Button, Flex, LightMode, ModalProps, Stack, Tag, Text
 import ModuleSelect from "../Select/ModuleSelect"
 import BasicModal from "../Modal/Modal";
 import TimetableContainer from "../Timetable/TimetableContainer"
-import { GetClassesResponse } from "../../pages/api/swap/getClasses"
+import { GetClassesResponse } from "../../types/api"
 import { LessonType } from "../../types/modules"
 import { sendPOST } from "../../lib/fetcher"
 import { convertToTimetableList } from "../../lib/functions"

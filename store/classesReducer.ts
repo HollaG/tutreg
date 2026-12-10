@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { canBeBidFor } from "../lib/functions";
-import { Data } from "../pages/api/import";
+import { Data } from "../types/api";
 import { TimetableLessonEntry } from "../types/timetable";
 import { ModuleCodeLessonType, ClassOverview } from "../types/types";
 import { FullInfo } from "../types/swap";

@@ -4,7 +4,7 @@
 // Output:
 
 import { ClassDB } from "../types/db";
-import type { GroupedByClassNo } from "../pages/api/swap/getClasses";
+import type { GroupedByClassNo } from "../types/api";
 import { Option } from "../types/types";
 import {
   LessonType,

@@ -29,10 +29,10 @@ import NextLink from "next/link";
 import { ClassOverview, ClassSwapRequest, RootState } from "../../types/types";
 import { TelegramUser } from "telegram-login-button";
 import { useSelector } from "react-redux";
-import { SwapData } from "../../pages/api/swap";
+import { SwapData } from "../../types/api";
 import Timetable from "../ReusableTimetable/Timetable";
 import SwapCodeIndicator from "./SwapModuleCodeIndicator";
-import { GetSwapClassesData } from "../../pages/api/swap/[swapId]";
+import { GetSwapClassesData } from "../../types/api";
 import { useEffect, useState } from "react";
 import { FullInfo } from "../../types/swap";
 const CustomCardProps = {
