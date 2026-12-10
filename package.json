@@ -10,17 +10,13 @@
     "bot": "node ./telegram/dist/index.js"
   },
   "dependencies": {
-    "@chakra-ui/icons": "^2.2.6",
-    "@chakra-ui/react": "^2.10.10",
-    "@emotion/cache": "^11.14.0",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
     "@fontsource/inter": "^5.0.3",
     "@fontsource/lexend": "^5.0.3",
+    "@mantine/core": "^9.9.0",
+    "@mantine/hooks": "^9.9.0",
+    "@mantine/notifications": "^9.9.0",
     "@reduxjs/toolkit": "^2.16.0",
-    "chakra-react-select": "^5.1.1",
     "firebase": "^9.23.0",
-    "framer-motion": "^12.43.0",
     "html-to-image": "^1.11.13",
     "mousetrap": "^1.6.5",
     "next": "^16.5.1",
@@ -31,7 +27,6 @@
     "react-infinite-scroll-component": "^6.1.0",
     "react-movable": "^3.4.1",
     "react-redux": "^9.3.1",
-    "react-select": "^5.10.2",
     "server-only": "^0.0.1",
     "serverless-mysql": "^1.5.4",
     "telegram-login-button": "^0.0.3"
@@ -43,6 +38,9 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "postcss": "^8.5.34",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
     "typescript": "^5.9.3"
   },
   "overrides": {

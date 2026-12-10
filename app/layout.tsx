@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { ColorModeScript } from "@chakra-ui/react";
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
+import "@mantine/core/styles.css";
+import "@mantine/notifications/styles.css";
 import "@fontsource/lexend";
 import "@fontsource/inter";
 import "../styles/globals.css";
-import colorModeConfig from "../theme/config";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
@@ -53,9 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" {...mantineHtmlProps}>
+      <head>
+        <ColorSchemeScript defaultColorScheme="auto" />
+      </head>
       <body>
-        <ColorModeScript initialColorMode={colorModeConfig.initialColorMode} />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-9RW9HSMN26"
           strategy="afterInteractive"

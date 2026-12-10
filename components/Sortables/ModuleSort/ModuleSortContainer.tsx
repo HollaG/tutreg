@@ -1,16 +1,6 @@
-import { DeleteIcon, DragHandleIcon } from "@chakra-ui/icons";
-import {
-  Box,
-  Center,
-  Container,
-  Flex,
-  Heading,
-  Icon,
-  SimpleGrid,
-  Stack,
-  Text,
-  useColorModeValue,
-} from "@chakra-ui/react";
+import { ActionIcon, Box, Flex, Stack, Text } from "@mantine/core";
+import { TbGripVertical, TbTrash } from "react-icons/tb";
+import ColorDot from "../../Indicators/ColorDot";
 
 import { useEffect, useState } from "react";
 import { arrayMove, arrayRemove, List } from "react-movable";
@@ -21,7 +11,6 @@ import {
 } from "../../../lib/functions";
 import { classesActions } from "../../../store/classesReducer";
 import { RootState } from "../../../types/types";
-import Card from "../../Card/Card";
 import Entry from "../Entry";
 
 const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
@@ -77,12 +66,9 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
     dispatch(classesActions.removeModule(moduleCodeLessonType));
   };
 
-  const dragColor = useColorModeValue("gray.100", "gray.700");
-  const deleteColor = useColorModeValue("red.300", "red.500");
-  const deleteIconColor = useColorModeValue("red.500", "red.500");
 
   return (
-    <Stack spacing={3}>
+    <Stack gap={12}>
       <List
         removableByMove
         values={modulesList.map((module) => module.name)}
@@ -100,7 +86,7 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
           isSelected,
           isOutOfBounds,
         }) => (
-          <Box {...props} key={value} borderRadius="md">
+          <Box {...props} key={value} bdrs="md">
             <Entry
               key={value}
               // boxShadow={
@@ -115,34 +101,16 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                 isOutOfBounds,
               }}
             >
-              <Flex alignItems="center">
+              <Flex align="center">
                 <Flex
-                  alignItems={"center"}
+                  align="center"
                   data-movable-handle
-                  cursor={isDragged ? "grabbing" : "grab"}
-                  flex={1}
+                  style={{ flex: 1, cursor: isDragged ? "grabbing" : "grab" }}
                 >
-                  <DragHandleIcon tabIndex={-1} />
-                  <Box mx={3}>
-                    <Text
-                      fontWeight="semibold"
-                      display="flex"
-                      alignItems={"center"}
-                      verticalAlign={"center"}
-                    >
-                      <Icon
-                        viewBox="0 0 200 200"
-                        color={getModuleColorWithShade(
-                          data.colorMap,
-                          value
-                        )}
-                        mr={2}
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
-                        />
-                      </Icon>
+                  <TbGripVertical tabIndex={-1} />
+                  <Box mx={12}>
+                    <Text fw={600} display="flex" style={{ alignItems: "center" }}>
+                      <ColorDot color={getModuleColorWithShade(data.colorMap, value)} />
                       {/* {(index || 0) + 1}. */}
                       {value}
                     </Text>
@@ -159,11 +127,14 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                   </Box>
                 </Flex>
 
-                <DeleteIcon
-                  cursor="pointer"
+                <ActionIcon
+                  variant="subtle"
+                  color="red"
+                  aria-label="Remove module"
                   onClick={() => deleteModule(value)}
-                  color={deleteIconColor}
-                />
+                >
+                  <TbTrash />
+                </ActionIcon>
               </Flex>
             </Entry>{" "}
           </Box>

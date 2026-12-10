@@ -1,52 +1,24 @@
 "use client";
 
-import { ArrowDownIcon, ExternalLinkIcon, TimeIcon } from "@chakra-ui/icons";
-import { TbArrowsDownUp, TbArrowsUpRight } from "react-icons/tb";
+import { TbArrowsDownUp, TbClock, TbExternalLink, TbInfoCircle } from "react-icons/tb";
 import {
   Alert,
-  AlertDialog,
-  AlertDialogBody,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogOverlay,
-  AlertIcon,
+  Anchor,
   Avatar,
-  AvatarGroup,
-  Badge,
   Box,
   Button,
-  Center,
-  Collapse,
   Flex,
-  Heading,
-  HStack,
-  Icon,
-  Link,
-  Popover,
-  PopoverArrow,
-  PopoverBody,
-  PopoverCloseButton,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTrigger,
-  SimpleGrid,
-  Slide,
+  Group,
   Stack,
-  Tag,
   Text,
+  Title,
   Tooltip,
-  useColorModeValue,
-  useDisclosure,
-  useToast,
-  Wrap,
-  WrapItem,
-} from "@chakra-ui/react";
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, MouseEvent, useRef, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { TelegramUser } from "telegram-login-button";
-import Card from "../../../components/Card/Card";
 import ConfirmComplete from "../../../components/Dialogs/ConfirmComplete";
 import ConfirmDelete from "../../../components/Dialogs/ConfirmDelete";
 import Entry from "../../../components/Sortables/Entry";
@@ -82,7 +54,9 @@ import RequestAlert from "../../../components/Swap/RequestAlert";
 import {
   ERROR_TOAST_OPTIONS,
   SUCCESS_TOAST_OPTIONS,
+  useToast,
 } from "../../../lib/toasts.utils";
+import { lightDark } from "../../../lib/colors";
 import { ContainedPage } from "../../../components/PageWrap/ContainedPage";
 
 const SpecificSwap = (props: {
@@ -144,8 +118,7 @@ const SpecificSwap = (props: {
   }, [swapData, user, swapId]);
 
   // Handle requesting a specific class
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const cancelRef = useRef<HTMLButtonElement>(null);
+  const [isOpen, { open: onOpen, close: onClose }] = useDisclosure();
   // what the user HAS (his current class)
 
   // we actually set it as type TimetableLessonEntry but TimetableLessonEntry <: FullInfo
@@ -251,14 +224,14 @@ const SpecificSwap = (props: {
     return () => unsubscribe && unsubscribe();
   }, [user]);
 
-  const deleteDisclosure = useDisclosure();
-  const completeDisclosure = useDisclosure();
-  const promptDelete = (e: MouseEvent<HTMLButtonElement>) => {
-    deleteDisclosure.onOpen();
+  const [isDeleteOpen, deleteHandlers] = useDisclosure();
+  const [isCompleteOpen, completeHandlers] = useDisclosure();
+  const promptDelete = () => {
+    deleteHandlers.open();
   };
 
   const promptComplete = () => {
-    completeDisclosure.onOpen();
+    completeHandlers.open();
   };
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -356,7 +329,7 @@ const SpecificSwap = (props: {
     else return "";
   };
 
-  const textColor = useColorModeValue("gray.700", "gray.300");
+  const textColor = lightDark("gray.7", "gray.4");
 
   // to prevent errors from the time elapsed function
   // text content did not match
@@ -368,195 +341,134 @@ const SpecificSwap = (props: {
 
   if (!swap) return <> Missing info </>;
 
-  return (<ContainedPage>
-    <>
-      <Stack spacing={5} alignItems="center" h="100%">
+  return (
+    <ContainedPage>
+      <Stack gap={20} align="center" h="100%">
         <RequestAlert
           isOpen={isOpen}
-          cancelRef={cancelRef}
           onClose={onClose}
           onConfirm={liveRequestSwap}
           swap={swap}
           userRequest={userRequest}
         />
         {user && user.id === swap.from_t_id && !misc.notify && (
-          <Alert status="info">
-            <AlertIcon />
+          <Alert color="blue" icon={<TbInfoCircle />} w="100%">
             To receive notifications on Telegram when someone requests
             your swap, click the bell in the top-right corner.
           </Alert>
         )}
 
-        {/* <Card> */}
         <Box w="100%">
           <Stack>
-            <HStack alignItems="center" justifyContent="left">
-              <TimeIcon />
-              <Text textColor={textColor}>
-                Created {timeAgoString}, on{" "}
-                {formatDate(new Date(swap.createdAt))}
+            <Group gap={8} justify="flex-start">
+              <TbClock />
+              <Text c={textColor}>
+                Created {timeAgoString}, on {formatDate(new Date(swap.createdAt))}
               </Text>
-            </HStack>{" "}
-            <Flex>
-              <Stack flex={1}>
+            </Group>
+            <Flex align="flex-start">
+              <Stack style={{ flex: 1 }}>
                 <UserDisplay user={swap} />
 
                 {swapReplies?.requests && (
-                  <Stack flex={1}>
-                    <Flex alignItems={"center"}>
-                      <TbArrowsDownUp fontSize={"1.75em"} />
-                      <Text ml={2}> requested </Text>
+                  <Stack style={{ flex: 1 }}>
+                    <Flex align="center">
+                      <TbArrowsDownUp fontSize="1.75em" />
+                      <Text ml={8}> requested </Text>
                     </Flex>
 
                     {/* Only show usernames and stuff if the requestor id is the current user */}
 
                     {user?.id === swap.from_t_id ? (
-                      <Wrap spacing={3}>
-                        {swapReplies.requests.map(
-                          (r, i) => (
-                            <WrapItem key={i}>
-                              <Tooltip
-                                label={`${r.requested.moduleCode} ${r.requested.lessonType} ${r.requested.classNo}`}
+                      <Group gap={12}>
+                        {swapReplies.requests.map((r, i) => (
+                          <Tooltip
+                            key={i}
+                            label={`${r.requested.moduleCode} ${r.requested.lessonType} ${r.requested.classNo}`}
+                          >
+                            <Anchor
+                              onMouseEnter={() => setHoveredClass(r.requested)}
+                              onMouseLeave={() => setHoveredClass(null)}
+                              target="_blank"
+                              c="inherit"
+                              href={`https://t.me/${userRepliesObj[r.requestorId]?.username || ""}`}
+                            >
+                              <UserDisplay
+                                user={
+                                  userRepliesObj[r.requestorId] || {
+                                    username: r.requestorName,
+                                    first_name: r.requestorName,
+                                    auth_date: "",
+                                    hash: "",
+                                    id: r.requestorId,
+                                    photo_url: "",
+                                  }
+                                }
                               >
-                                <Link
-                                  onMouseEnter={() =>
-                                    setHoveredClass(
-                                      r.requested
-                                    )
-                                  }
-                                  onMouseLeave={() =>
-                                    setHoveredClass(
-                                      null
-                                    )
-                                  }
-                                  flex={1}
-                                  isExternal
-                                  href={`https://t.me/${userRepliesObj[
-                                    r
-                                      .requestorId
-                                  ]
-                                    ?.username ||
-                                    ""
-                                    }`}
-                                >
-                                  <UserDisplay
-                                    user={
-                                      userRepliesObj[
-                                      r
-                                        .requestorId
-                                      ] || {
-                                        username:
-                                          r.requestorName,
-                                        first_name:
-                                          r.requestorName,
-                                        auth_date:
-                                          "",
-                                        hash: "",
-                                        id: r.requestorId,
-                                        photo_url:
-                                          "",
-                                      }
-                                    }
-                                  >
-                                    <ExternalLinkIcon
-                                      ml={1}
-                                    />
-                                  </UserDisplay>
-                                </Link>
-                                {/* <Button onClick={() => window.open(`t.me/${user.username}`)} size="sm">
-                                                                Contact
-                                                            </Button> */}
-                              </Tooltip>
-                            </WrapItem>
-                          )
-                        )}
-                      </Wrap>
+                                <TbExternalLink style={{ marginLeft: 4, verticalAlign: "middle" }} />
+                              </UserDisplay>
+                            </Anchor>
+                          </Tooltip>
+                        ))}
+                      </Group>
                     ) : (
-                      <Wrap spacing={1}>
-                        {swapReplies.requests.map(
-                          (r, i) => (
-                            <WrapItem key={i}>
-                              {" "}
-                              <Tooltip
-                                label={`${r.requested.moduleCode} ${r.requested.lessonType} ${r.requested.classNo}`}
-                              >
-                                <Avatar
-                                  key={i}
-                                  name={
-                                    r.requestorName
-                                  }
-                                  size="sm"
-                                  onMouseEnter={() =>
-                                    setHoveredClass(
-                                      r.requested
-                                    )
-                                  }
-                                  onMouseLeave={() =>
-                                    setHoveredClass(
-                                      null
-                                    )
-                                  }
-                                />
-                              </Tooltip>
-                            </WrapItem>
-                          )
-                        )}
-                      </Wrap>
+                      <Group gap={4}>
+                        {swapReplies.requests.map((r, i) => (
+                          <Tooltip
+                            key={i}
+                            label={`${r.requested.moduleCode} ${r.requested.lessonType} ${r.requested.classNo}`}
+                          >
+                            <Avatar
+                              name={r.requestorName}
+                              color="initials"
+                              size="sm"
+                              radius="xl"
+                              onMouseEnter={() => setHoveredClass(r.requested)}
+                              onMouseLeave={() => setHoveredClass(null)}
+                            />
+                          </Tooltip>
+                        ))}
+                      </Group>
                     )}
                   </Stack>
                 )}
               </Stack>
 
               {user?.id !== swap.from_t_id && (
-                <RequestButton
-                  size="sm"
-                  options={desiredClasses}
-                  onClick={beforeRequestSwap}
-                />
+                <RequestButton size="sm" options={desiredClasses} onClick={beforeRequestSwap} />
               )}
 
               {user?.id === swap.from_t_id && (
-                <>
+                <Group gap={8}>
                   {swap.status !== "Completed" && (
-                    <Button
-                      size="sm"
-                      colorScheme="blue"
-                      mr={2}
-                      onClick={promptComplete}
-                      isLoading={isCompleting}
-                    >
+                    <Button size="sm" onClick={promptComplete} loading={isCompleting}>
                       Complete
                     </Button>
                   )}
-                  <Button
-                    size="sm"
-                    colorScheme="red"
-                    onClick={promptDelete}
-                    isLoading={isDeleting}
-                  >
+                  <Button size="sm" color="red" onClick={promptDelete} loading={isDeleting}>
                     Delete
                   </Button>
-                </>
+                </Group>
               )}
             </Flex>
             {swap.comments && (
               <Box>
-                <Heading fontSize="lg">Comments</Heading>
+                <Title order={3} fz="lg">
+                  Comments
+                </Title>
                 <Text>{swap.comments}</Text>
               </Box>
             )}
           </Stack>
         </Box>
-        {/* </Card> */}
 
-        <Box w="full">
+        <Box w="100%">
           <SwapCodeIndicator
             desiredModulesInfo={desiredModules}
             currentClassInfo={currentClassInfo}
             desiredClassesInfo={desiredClasses}
             onHover={setHoveredClass}
             drawnClasses={drawnClasses}
-            // FooterButtons={<Button size="xs" colorScheme='blue' onClick={}> </Button>}
             onRequest={beforeRequestSwap}
           />
           <Timetable
@@ -567,18 +479,18 @@ const SpecificSwap = (props: {
             showModuleCode={!isInternalSwap}
             getClassNames={getClassNames}
           />
-          {user?.id !== swap.from_t_id && <Alert status="info" mt={2}>
-            <AlertIcon />
-            Click on the class that you have to initiate a swap request with this person.
-          </Alert>}
+          {user?.id !== swap.from_t_id && (
+            <Alert color="blue" icon={<TbInfoCircle />} mt={8}>
+              Click on the class that you have to initiate a swap request with this person.
+            </Alert>
+          )}
         </Box>
 
-        <ConfirmDelete {...deleteDisclosure} cb={handleDelete} />
-        <ConfirmComplete {...completeDisclosure} cb={handleComplete} />
-      </Stack ></>
-  </ContainedPage>);
-
-  return <></>;
+        <ConfirmDelete opened={isDeleteOpen} onClose={deleteHandlers.close} cb={handleDelete} />
+        <ConfirmComplete opened={isCompleteOpen} onClose={completeHandlers.close} cb={handleComplete} />
+      </Stack>
+    </ContainedPage>
+  );
 };
 
 export default SpecificSwap;

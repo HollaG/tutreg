@@ -1,6 +1,7 @@
 "use client";
 
-import { Box, ChakraProvider, Flex } from "@chakra-ui/react";
+import { Box, Flex, MantineProvider } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
 import { Provider } from "react-redux";
 import Footer from "../components/Footer";
 import Helper from "../components/Helper";
@@ -8,24 +9,22 @@ import LogInModal from "../components/Modal/LogInModal";
 import Nav from "../components/Navbar";
 import store from "../store";
 import theme from "../theme/theme";
-import EmotionRegistry from "./EmotionRegistry";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <EmotionRegistry>
-      <ChakraProvider theme={theme}>
-        <Provider store={store}>
-          <Flex minHeight="100%" flexDirection="column" className="scrollable-root">
-            <Nav />
-            {children}
-            <Box>
-              <Footer />
-            </Box>
-            <Helper />
-          </Flex>
-          <LogInModal />
-        </Provider>
-      </ChakraProvider>
-    </EmotionRegistry>
+    <MantineProvider theme={theme} defaultColorScheme="auto">
+      <Notifications position="bottom-center" />
+      <Provider store={store}>
+        <Flex mih="100%" direction="column" className="scrollable-root">
+          <Nav />
+          {children}
+          <Box>
+            <Footer />
+          </Box>
+          <Helper />
+        </Flex>
+        <LogInModal />
+      </Provider>
+    </MantineProvider>
   );
 }

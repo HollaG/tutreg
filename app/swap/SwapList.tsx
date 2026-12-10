@@ -1,68 +1,26 @@
 "use client";
 
 import {
-  AddIcon,
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
-  ChevronDownIcon,
-  ExternalLinkIcon,
-  TimeIcon,
-} from "@chakra-ui/icons";
-import {
   Alert,
-  AlertDialog,
-  AlertDialogBody,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogOverlay,
-  AlertIcon,
   AspectRatio,
-  Avatar,
-  Badge,
   Box,
   Button,
-  ButtonGroup,
-  Center,
-  Divider,
   Flex,
-  FormControl,
-  FormHelperText,
-  Heading,
-  HStack,
-  Image,
-  Input,
-  InputGroup,
-  InputRightElement,
-  Link,
+  Group,
+  Loader,
   Menu,
-  MenuButton,
-  MenuDivider,
-  MenuItem,
-  MenuItemOption,
-  MenuList,
-  MenuOptionGroup,
-  SimpleGrid,
-  Spinner,
+  Modal,
   Stack,
-  Tab,
-  TabList,
-  TabPanel,
-  TabPanels,
   Tabs,
-  Tag,
-  Text,
-  useColorModeValue,
-  useDisclosure,
-  useToast,
-} from "@chakra-ui/react";
-import { Select } from "chakra-react-select";
+  TextInput,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { TbCheck, TbChevronDown, TbExternalLink, TbPlus } from "react-icons/tb";
+import DividedStack from "../../components/Containers/DividedStack";
 import { useRouter } from "next/navigation";
 import { MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import TelegramLoginButton, { TelegramUser } from "telegram-login-button";
-import Card from "../../components/Card/Card";
 import ConfirmDelete from "../../components/Dialogs/ConfirmDelete";
 import ModuleSelect from "../../components/Select/ModuleSelect";
 import Entry from "../../components/Sortables/Entry";
@@ -91,7 +49,6 @@ import Loading from "../../components/Indicators/Loading";
 import Ended from "../../components/Indicators/Ended";
 
 import { GetSwapClassesData } from "../../types/api";
-import { TbCheck, TbChevronDown, TbNewSection, TbPlus } from "react-icons/tb";
 import { LessonType } from "../../types/modules";
 import CTA_GENERAL, { PlayIcon } from "../../components/CTA_general";
 
@@ -105,16 +62,11 @@ import { REQUEST_INDEX_COLLECTION_NAME } from "../../firebase";
 import {
   ERROR_TOAST_OPTIONS,
   SUCCESS_TOAST_OPTIONS,
+  useToast,
 } from "../../lib/toasts.utils";
 import { ContainedPage } from "../../components/PageWrap/ContainedPage";
 
 const SWAP_VISIBLE_AMOUNT = 20;
-const CustomCardProps = {
-  _hover: {
-    boxShadow: "lg",
-  },
-  cursor: "pointer",
-};
 
 const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
   const dispatch = useDispatch();
@@ -168,13 +120,11 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
 
   const router = useRouter();
 
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-
   const toast = useToast();
-  const disclosure = useDisclosure();
+  const [isDeleteOpen, deleteHandlers] = useDisclosure();
   const [deletingSwapId, setDeletingSwapId] = useState(0);
   const promptDelete = (swapId: number) => {
-    disclosure.onOpen();
+    deleteHandlers.open();
     setDeletingSwapId(swapId);
   };
   const handleDelete = async () => {
@@ -182,7 +132,6 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
     if (response.success) {
       toast({
         title: "Swap deleted!",
-        status: "success",
         ...SUCCESS_TOAST_OPTIONS,
       });
       // remove the swap from the list
@@ -353,14 +302,11 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
   //     else dispatch(miscActions.setHighlightedClassNos([opt.value]));
   // };
 
-  const [tabIndex, setTabIndex] = useState(0);
-  const handleTabsChange = (index: number) => {
-    setTabIndex(index);
-  };
+  const [tab, setTab] = useState<string | null>("all");
 
   useEffect(() => {
     if (!user) {
-      setTabIndex(0);
+      setTab("all");
     }
     dispatch(miscActions.setHighlightedClassNos([]));
   }, [user, dispatch]);
@@ -376,63 +322,46 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
   const infiniteScrollRef = useRef<HTMLDivElement>(null);
 
   // "How It Works"
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const cancelRef = useRef<HTMLButtonElement>(null);
+  const [isOpen, { open: onOpen, close: onClose }] = useDisclosure();
   const HOW_IT_WORKS = (
     <>
       <Button
-        // rounded={"full"}
-        // size={"lg"}
-        fontWeight={"normal"}
-        px={6}
-        leftIcon={<PlayIcon h={4} w={4} color={"gray.300"} />}
+        variant="default"
+        fw={400}
+        px={24}
+        leftSection={<PlayIcon size={16} color="gray.3" />}
         onClick={onOpen}
       >
         How It Works
       </Button>
-      <AlertDialog
-        isOpen={isOpen}
-        leastDestructiveRef={cancelRef}
+      <Modal
+        opened={isOpen}
         onClose={onClose}
-        size={"6xl"}
+        size="72rem"
+        title="Swap Tutorial Video"
+        styles={{ title: { fontWeight: 700, fontSize: "1.125rem" } }}
       >
-        <AlertDialogOverlay>
-          <AlertDialogContent>
-            <AlertDialogHeader fontSize="lg" fontWeight="bold">
-              Swap Tutorial Video
-            </AlertDialogHeader>
-
-            <AlertDialogBody>
-              <AspectRatio ratio={16 / 9}>
-                <iframe
-                  width="560"
-                  height="315"
-                  src="https://www.youtube.com/embed/_jSCD4AlbgI"
-                  title="YouTube video player"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                ></iframe>
-              </AspectRatio>
-            </AlertDialogBody>
-
-            <AlertDialogFooter>
-              <Button ref={cancelRef} onClick={onClose}>
-                Close
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialogOverlay>
-      </AlertDialog>
+        <AspectRatio ratio={16 / 9}>
+          <iframe
+            width="560"
+            height="315"
+            src="https://www.youtube.com/embed/_jSCD4AlbgI"
+            title="YouTube video player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          ></iframe>
+        </AspectRatio>
+        <Group justify="flex-end" mt="md">
+          <Button variant="default" onClick={onClose}>
+            Close
+          </Button>
+        </Group>
+      </Modal>
     </>
   );
 
   // Requesting a specific swap
-  const {
-    isOpen: isRequestOpen,
-    onOpen: onRequestOpen,
-    onClose: onRequestClose,
-  } = useDisclosure();
-  const cancelRequestRef = useRef<HTMLButtonElement>(null);
+  const [isRequestOpen, { open: onRequestOpen, close: onRequestClose }] = useDisclosure();
   // what the user HAS (his current class)
 
   // we actually set it as type TimetableLessonEntry but TimetableLessonEntry <: FullInfo
@@ -528,176 +457,122 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
     });
     return () => unsubscribe();
   }, [user]);
-  return (<ContainedPage>
-    <Stack spacing={5} h="100%">
-      <Alert status='success'>
-        <AlertIcon />
-        The swap feature is now in beta testing for AY26/27 Sem 1. Do give it a try and provide feedback!
-        <div style={{ flex: 1 }}></div>
-        <Link
-          // as={NextLink}
-          isExternal
-          href="https://forms.gle/BUKeoGLq5SQ9Kg8W9"
-          // open in new window
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Button
-            size="xs"
-            mr={2}
-            colorScheme="green"
-          >
-            Feedback <ExternalLinkIcon ml={1} />
-          </Button>
-        </Link>
+  return (
+    <ContainedPage>
+      <Stack gap={20} h="100%">
+        <Alert color="green">
+          <Flex align="center" gap={8} wrap="wrap">
+            <Box style={{ flex: 1 }}>
+              The swap feature is now in beta testing for AY26/27 Sem 1. Do give it a try and provide feedback!
+            </Box>
+            <Button
+              component="a"
+              href="https://forms.gle/BUKeoGLq5SQ9Kg8W9"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="xs"
+              color="green"
+              rightSection={<TbExternalLink />}
+            >
+              Feedback
+            </Button>
+          </Flex>
+        </Alert>
+        <CTA_GENERAL
+          title="🤝 Swap classes with others"
+          description="Got CourseRekt? Need to swap a class? Find someone to swap with here! Create a swap request and get notified through Telegram when another person requests your class."
+          image={SwapImage}
+          ButtonLeft={
+            <Button
+              fw={400}
+              px={24}
+              onClick={() => router.push("/swap/create")}
+              leftSection={<TbPlus />}
+            >
+              Create request
+            </Button>
+          }
+          ButtonRight={HOW_IT_WORKS}
+        />
 
-      </Alert>
-      <CTA_GENERAL
-        title="🤝 Swap classes with others"
-        description="Got CourseRekt? Need to swap a class? Find someone to swap with here! Create a swap request and get notified through Telegram when another person requests your class."
-        image={SwapImage}
-        ButtonLeft={
-          <Button
-            // rounded={"full"}
-            // size={"lg"}
-            fontWeight={"normal"}
-            px={6}
-            colorScheme={"blue"}
-            onClick={() => router.push("/swap/create")}
-            leftIcon={<AddIcon />}
-          >
-            Create request
-          </Button>
-        }
-        ButtonRight={HOW_IT_WORKS}
-      />
+        <Box ref={infiniteScrollRef}>
+          <Tabs variant="pills" radius="xl" value={tab} onChange={setTab}>
+            <Tabs.List grow>
+              <Tabs.Tab value="all">All ({allSwapsData?.openSwaps.length})</Tabs.Tab>
+              {user && (
+                <Tabs.Tab value="created">Created ({allSwapsData?.selfSwaps.length})</Tabs.Tab>
+              )}
+              {user && <Tabs.Tab value="requested">Requested ({requestedSwaps.length})</Tabs.Tab>}
+            </Tabs.List>
 
-      <Tabs
-        variant="soft-rounded"
-        colorScheme="blue"
-        isFitted
-        index={tabIndex}
-        onChange={handleTabsChange}
-        ref={infiniteScrollRef}
-      >
-        <TabList>
-          <Tab>All ({allSwapsData?.openSwaps.length})</Tab>
-          {user && (
-            <Tab>Created ({allSwapsData?.selfSwaps.length})</Tab>
-          )}
-          {user && <Tab> Requested ({requestedSwaps.length})</Tab>}
-        </TabList>
-
-        <TabPanels
-          // borderLeft={"1px solid"}
-          // borderRight={"1px solid"}
-          // borderBottom={"1px solid"}
-          borderColor={borderColor}
-        >
-          <TabPanel>
-            <Flex mb={4}>
-              <InputGroup size="sm">
-                <Input
-                  // type="search"
+            <Tabs.Panel value="all" pt={16}>
+              <Flex mb={16} gap={8}>
+                <TextInput
+                  size="sm"
+                  style={{ flex: 1 }}
                   placeholder="Search for anything..."
                   value={searchText}
-                  onChange={(e) =>
-                    setSearchText(e.target.value)
-                  }
+                  onChange={(e) => setSearchText(e.currentTarget.value)}
+                  rightSection={searchQuery !== searchText ? <Loader size="xs" /> : null}
                 />
-                <InputRightElement>
-                  {searchQuery !== searchText && (
-                    <Spinner size="xs" />
-                  )}
-                </InputRightElement>
-              </InputGroup>
-              <Menu closeOnSelect={false}>
-                <MenuButton
-                  as={Button}
-                  rightIcon={<ChevronDownIcon />}
-                  size="sm"
-                  ml={2}
-                  flexShrink={0}
-                >
-                  Type
-                </MenuButton>
-                <MenuList>
-                  <MenuOptionGroup
-                    title="Select type"
-                    type="checkbox"
-                  >
+                <Menu closeOnItemClick={false} position="bottom-end">
+                  <Menu.Target>
+                    <Button size="sm" variant="default" rightSection={<TbChevronDown />} style={{ flexShrink: 0 }}>
+                      Type
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Label>Select type</Menu.Label>
                     {lessonTypes.map((type, i) => (
-                      <MenuItemOption
+                      <Menu.Item
                         key={i}
-                        value={type}
-                        onClick={() =>
-                          menuItemClicked(type)
+                        onClick={() => menuItemClicked(type)}
+                        leftSection={
+                          <TbCheck
+                            style={{ visibility: selectedLessonTypes.includes(type) ? "visible" : "hidden" }}
+                          />
                         }
                       >
                         {type}
-                      </MenuItemOption>
+                      </Menu.Item>
                     ))}
-                  </MenuOptionGroup>
-                </MenuList>
-              </Menu>
-            </Flex>
+                  </Menu.Dropdown>
+                </Menu>
+              </Flex>
 
-            <InfiniteScroll
-              dataLength={visibleSwaps?.length || 0}
-              next={handleLoadMore}
-              hasMore={
-                (allSwapsData?.openSwaps.length || 0) >
-                visibleAmount
-              }
-              loader={<Loading />}
-              endMessage={<Ended scrollTo={infiniteScrollRef} />}
-            >
-              <Stack spacing={6} divider={<Divider />}>
-                {/* {swapData?.openSwaps.map((swap, index) => (
-                                    <SwapCard
-                                        hasRequestedSwap={hasRequestedSwap}
-                                        requestSwap={requestSwap}
-                                        swap={swap}
-                                        swapData={swapData}
-                                        user={user}
-                                    />
-                                ))} */}
-                {visibleSwaps?.map((swapData, index) => (
-                  <SwapCard
-                    key={index}
-                    swap={swapData.swap}
-                    swapData={swapData}
-                    user={user}
-                    RequestButton={
-                      <RequestButton
-                        size="xs"
-                        onClick={(option) => {
-                          beforeRequestSwap(
-                            option,
-                            swapData.swap
-                          );
-                        }}
-                        options={
-                          swapData.desiredClasses
-                        }
-                      />
-                    }
-                    onRequest={(option) =>
-                      beforeRequestSwap(
-                        option,
-                        swapData.swap
-                      )
-                    }
-                  />
-                ))}
-              </Stack>
-            </InfiniteScroll>
-          </TabPanel>
-          {user && (
-            <TabPanel>
-              <Stack spacing={6} divider={<Divider />}>
-                {allSwapsData?.selfSwaps.map(
-                  (swapData, index) => (
+              <InfiniteScroll
+                dataLength={visibleSwaps?.length || 0}
+                next={handleLoadMore}
+                hasMore={(allSwapsData?.openSwaps.length || 0) > visibleAmount}
+                loader={<Loading />}
+                endMessage={<Ended scrollTo={infiniteScrollRef} />}
+              >
+                <DividedStack gap={24}>
+                  {visibleSwaps?.map((swapData, index) => (
+                    <SwapCard
+                      key={index}
+                      swap={swapData.swap}
+                      swapData={swapData}
+                      user={user}
+                      RequestButton={
+                        <RequestButton
+                          size="xs"
+                          onClick={(option) => {
+                            beforeRequestSwap(option, swapData.swap);
+                          }}
+                          options={swapData.desiredClasses}
+                        />
+                      }
+                      onRequest={(option) => beforeRequestSwap(option, swapData.swap)}
+                    />
+                  ))}
+                </DividedStack>
+              </InfiniteScroll>
+            </Tabs.Panel>
+            {user && (
+              <Tabs.Panel value="created" pt={16}>
+                <DividedStack gap={24}>
+                  {allSwapsData?.selfSwaps.map((swapData, index) => (
                     <SwapCard
                       key={index}
                       swap={swapData.swap}
@@ -706,51 +581,44 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
                       RequestButton={
                         <Button
                           size="xs"
-                          colorScheme={"red"}
+                          color="red"
                           onClick={(e) => {
+                            // the card is a link; don't navigate
+                            e.preventDefault();
                             e.stopPropagation();
-                            promptDelete(
-                              swapData.swap.swapId
-                            );
+                            promptDelete(swapData.swap.swapId);
                           }}
                         >
-                          {" "}
-                          Delete{" "}
+                          Delete
                         </Button>
                       }
                     />
-                  )
-                )}
-              </Stack>
-            </TabPanel>
-          )}
-          {user && (
-            <TabPanel>
-              <Stack spacing={6} divider={<Divider />}>
-                {requestedSwaps.map((swapData, index) => (
-                  <SwapCard
-                    key={index}
-                    swap={swapData.swap}
-                    swapData={swapData}
-                    user={user}
-                  />
-                ))}
-              </Stack>
-            </TabPanel>
-          )}
-        </TabPanels>
-      </Tabs>
-      <ConfirmDelete {...disclosure} cb={handleDelete} />
-      <RequestAlert
-        isOpen={isRequestOpen}
-        cancelRef={cancelRequestRef}
-        onClose={onRequestClose}
-        onConfirm={liveRequestSwap}
-        swap={interactedSwap}
-        userRequest={userRequest}
-      />
-    </Stack>
-  </ContainedPage>);
+                  ))}
+                </DividedStack>
+              </Tabs.Panel>
+            )}
+            {user && (
+              <Tabs.Panel value="requested" pt={16}>
+                <DividedStack gap={24}>
+                  {requestedSwaps.map((swapData, index) => (
+                    <SwapCard key={index} swap={swapData.swap} swapData={swapData} user={user} />
+                  ))}
+                </DividedStack>
+              </Tabs.Panel>
+            )}
+          </Tabs>
+        </Box>
+        <ConfirmDelete opened={isDeleteOpen} onClose={deleteHandlers.close} cb={handleDelete} />
+        <RequestAlert
+          isOpen={isRequestOpen}
+          onClose={onRequestClose}
+          onConfirm={liveRequestSwap}
+          swap={interactedSwap}
+          userRequest={userRequest}
+        />
+      </Stack>
+    </ContainedPage>
+  );
 };
 
 export default Swap;

@@ -1,16 +1,4 @@
-import {
-  Grid,
-  GridItem,
-  Flex,
-  Center,
-  useBreakpointValue,
-  useColorModeValue,
-  Text,
-  Box,
-  Stack,
-  HStack,
-  Button,
-} from "@chakra-ui/react";
+import { Box, Button, Center, Flex, Stack, Text } from "@mantine/core";
 import React, { useRef, useState } from "react";
 
 import { keepAndCapFirstThree } from "../../lib/functions";
@@ -20,7 +8,8 @@ import { ClassOverview } from "../../types/types";
 
 import TimetableSelectable, { ExampleTimetableSelectableStatic } from "./TimetableSelectable";
 import { toJpeg, toPng } from "html-to-image";
-import { DownloadIcon } from "@chakra-ui/icons";
+import { TbDownload } from "react-icons/tb";
+import { lightDark } from "../../lib/colors";
 import { useDispatch } from "react-redux";
 import { miscActions } from "../../store/misc";
 
@@ -36,6 +25,15 @@ const order = [
 
 const GRID_ITEM_HEIGHT_BIG = 85;
 const GRID_ITEM_HEIGHT_SMALL = 75;
+
+const ALTERNATE_EVEN_GRID_COLOR = lightDark("gray.1", "dark.8");
+const ALTERNATE_ODD_GRID_COLOR = lightDark("gray.0", "dark.7");
+const HEADER_COLOR = lightDark("gray.2", "dark.5");
+const TEXT_HEADER_COLOR = lightDark("gray.7", "gray.2");
+const BORDER = `1px solid ${lightDark("gray.4", "gray.6")}`;
+const BORDER_RADIUS = "5px";
+// Solid page background, so downloaded screenshots are not transparent
+const BG_COLOR = "var(--mantine-color-body)";
 
 /**
  * 
@@ -97,23 +95,13 @@ const Timetable: React.FC<{
 }) => {
     const dispatch = useDispatch();
 
-    const GRID_ITEM_HEIGHT_RESPONSIVE = useBreakpointValue({
+    const GRID_ITEM_HEIGHT_RESPONSIVE = {
       base: GRID_ITEM_HEIGHT_SMALL,
       md: tinyMode ? GRID_ITEM_HEIGHT_SMALL : GRID_ITEM_HEIGHT_BIG,
-    });
+    };
 
     const DEFAULT_FONT_SIZE = tinyMode ? "sm" : "md";
     const COLUMN_WIDTH_START = tinyMode ? "40px" : "50px";
-    const ALTERNATE_EVEN_GRID_COLOR = useColorModeValue("gray.100", "gray.900");
-    const ALTERNATE_ODD_GRID_COLOR = useColorModeValue("gray.50", "gray.800");
-
-    const HEADER_COLOR = useColorModeValue("gray.200", "gray.700");
-    const TEXT_HEADER_COLOR = useColorModeValue("gray.700", "gray.200");
-
-    const BORDER_COLOR = useColorModeValue("gray.400", "gray.500");
-
-    const BORDER_WIDTH = "1px";
-    const BORDER_RADIUS = "5px";
 
     const screenshotRef = useRef<HTMLDivElement>(null);
     const [isTakingScreenshot, setIsTakingScreenshot] = useState(false);
@@ -274,7 +262,6 @@ const Timetable: React.FC<{
       rowMappingForDays.splice(5, 1);
     }
 
-    const bgColor = useColorModeValue("#ffffff", "#1a202c");
     const takeScreenshot = () => {
       if (!screenshotRef.current) return;
       setIsTakingScreenshot(true);
@@ -296,273 +283,193 @@ const Timetable: React.FC<{
 
     return (
       <Stack>
-
-
-        <Box overflowX="scroll"  >
-          <Grid
+        <Box style={{ overflowX: "auto" }}>
+          <Box
             ref={screenshotRef}
-            minW={minWidth ? minWidth : `${(totalColumnsToDraw - 1) * 125 + 50}px`} // the minimum width of a a column must be 125px
-            margin="auto"
-            gridTemplateRows={"auto 25px 1fr"}
-            templateColumns={`${COLUMN_WIDTH_START} repeat(${totalColumnsToDraw - 1
-              }, 1fr)`}
-          // templateAreas={`"header header"
-          //                 "day main"`}
-
-          // }
+            miw={minWidth ? minWidth : `${(totalColumnsToDraw - 1) * 125 + 50}px`} // the minimum width of a a column must be 125px
+            m="auto"
+            style={{
+              display: "grid",
+              gridTemplateRows: "auto 25px 1fr",
+              gridTemplateColumns: `${COLUMN_WIDTH_START} repeat(${totalColumnsToDraw - 1}, 1fr)`,
+            }}
           >
-            <GridItem id="live-timetable-legend" colSpan={totalColumnsToDraw} bgColor={bgColor}>
-
-            </GridItem>
+            <Box
+              id="live-timetable-legend"
+              bg={BG_COLOR}
+              style={{ gridColumn: `span ${totalColumnsToDraw}` }}
+            />
             {/* Headers for timing */}
             {Array.from({ length: totalColumnsToDraw }).map((_, c) => {
               return (
-                <GridItem key={c}>
-                  <Flex
-                    alignItems={"flex-end"}
-                    height="100%"
-                    ml="-18px"
-                    backgroundColor={bgColor}
-                  >
+                <Box key={c}>
+                  <Flex align="flex-end" h="100%" ml={-18} bg={BG_COLOR}>
                     {c !== 0 ? (
-                      <Text
-                        textColor={TEXT_HEADER_COLOR}
-                        fontSize={DEFAULT_FONT_SIZE}
-                      >
+                      <Text c={TEXT_HEADER_COLOR} fz={DEFAULT_FONT_SIZE}>
                         {convertColumnToTime(c, earliestTiming)}
                       </Text>
                     ) : (
                       <></>
                     )}
                   </Flex>
-                </GridItem>
+                </Box>
               );
             })}
 
             {/* Create the day headers */}
-            <GridItem
-              // borderLeft={BORDER_WIDTH}
-              borderColor={BORDER_COLOR}
-            // borderTop={BORDER_WIDTH}
-            // borderBottom={BORDER_WIDTH}
-            >
-              <Grid
-                gridTemplateRows={`${rowMappingForDays
-                  .map(
-                    (dayObj) =>
-                      `${dayObj.rowEnd - dayObj.rowStart + 1}fr`
-                  )
-                  .join(" ")}`}
-                height="100%"
-                borderRadius="10px"
+            <Box>
+              <Box
+                h="100%"
+                style={{
+                  display: "grid",
+                  gridTemplateRows: rowMappingForDays
+                    .map((dayObj) => `${dayObj.rowEnd - dayObj.rowStart + 1}fr`)
+                    .join(" "),
+                  borderRadius: "10px",
+                }}
               >
                 {rowMappingForDays.map((dayObj, r) => (
-                  <GridItem
+                  <Box
                     key={r}
-                    bgColor={HEADER_COLOR}
-                    borderTop={r === 0 ? 0 : BORDER_WIDTH}
-                    // borderLeft={BORDER_WIDTH}
-                    borderRight={BORDER_WIDTH}
-                    borderColor={BORDER_COLOR}
-                    minH={GRID_ITEM_HEIGHT_RESPONSIVE}
-                    {...(r === 0 && {
-                      borderTopLeftRadius: BORDER_RADIUS,
-                    })}
-                    {...(r === rowMappingForDays.length - 1 && {
-                      borderBottomLeftRadius: BORDER_RADIUS,
-                    })}
+                    bg={HEADER_COLOR}
+                    mih={GRID_ITEM_HEIGHT_RESPONSIVE}
+                    style={{
+                      borderTop: r === 0 ? 0 : BORDER,
+                      borderRight: BORDER,
+                      ...(r === 0 && { borderTopLeftRadius: BORDER_RADIUS }),
+                      ...(r === rowMappingForDays.length - 1 && {
+                        borderBottomLeftRadius: BORDER_RADIUS,
+                      }),
+                    }}
                   >
-                    <Center
-                      h={"100%"}
-                      sx={
-                        {
-                          // transform: "rotate(-90deg)",
-                        }
-                      }
-                      textColor={TEXT_HEADER_COLOR}
-                      fontSize={DEFAULT_FONT_SIZE}
-                      fontWeight="semibold"
-                    >
+                    <Center h="100%" c={TEXT_HEADER_COLOR} fz={DEFAULT_FONT_SIZE} fw={600}>
                       {keepAndCapFirstThree(dayObj.day)}
                     </Center>
-                  </GridItem>
+                  </Box>
                 ))}
-              </Grid>
-            </GridItem>
+              </Box>
+            </Box>
 
             {/* Create the table for the items */}
-            <GridItem colSpan={totalColumnsToDraw - 1}>
-              <Box position="relative">
+            <Box style={{ gridColumn: `span ${totalColumnsToDraw - 1}` }}>
+              <Box pos="relative">
                 {/* Table to hold the TimetableSelectables */}
-                <Grid
-                  templateRows={`repeat(${totalRowsToDraw - 1}, 1fr)`}
-                  templateColumns={`repeat(${totalColumnsToDraw - 1
-                    }, 1fr)`}
+                <Box
+                  style={{
+                    display: "grid",
+                    gridTemplateRows: `repeat(${totalRowsToDraw - 1}, 1fr)`,
+                    gridTemplateColumns: `repeat(${totalColumnsToDraw - 1}, 1fr)`,
+                  }}
                 >
-                  {Array.from({ length: totalRowsToDraw - 1 }).map(
-                    (_, r) => {
-                      const { day, pushDown } = convertRowToDay(
-                        r,
-                        totalDayRowsToDraw
-                      );
-                      return (
-                        <GridItem
-                          colSpan={totalColumnsToDraw - 1}
-                          height={GRID_ITEM_HEIGHT_RESPONSIVE}
-                          key={r}
-                        >
-                          <Flex h="100%" w="100%">
-                            {timetableList
-                              .filter(
-                                (class_) =>
-                                  class_.day ===
-                                  day &&
-                                  class_.pushDown ===
-                                  pushDown
-                              )
-                              .map((class_, i) => {
-
-
-                                return (
-                                  <Box
-                                    key={i * 1000}
-                                    height="100%"
-                                    width={`${calculateWidthPercent(
-                                      class_.startTime,
-                                      class_.endTime,
-                                      earliestTiming,
-                                      latestTiming
-                                    )}%`}
-                                    marginLeft={`${calculateMarginLeftPercent(
-                                      calculateMinutesBeforeThePreviousClass(
-                                        class_,
-                                        timetableList,
-                                        earliestTiming
-                                      ),
-                                      earliestTiming,
-                                      latestTiming
-                                    )}%`}
-                                    position={"relative"}
-
-                                  // onMouseEnter={() => dispatch(miscActions.setCurrentlyHoveredClassInTimetable(class_))}
-                                  // onMouseLeave={() => dispatch(miscActions.setCurrentlyHoveredClassInTimetable(null))}
-                                  >
-                                    <TimetableSelectable
-                                      class_={
-                                        class_
-                                      }
-                                      property={class_.unselectable ? "static" : property(class_)}
-
-                                      onSelected={
-                                        onSelected
-                                      }
-                                      tinyMode={
-                                        tinyMode
-                                      }
-                                      selectedColor={
-                                        selectedColor
-                                      }
-                                      showLessonType={
-                                        showLessonType
-                                      }
-                                      showModuleCode={
-                                        showModuleCode
-                                      }
-                                      getClassNames={
-                                        getClassNames
-                                      }
-                                      getOverrideColor={getOverrideColor}
-                                      getDisplayMode={getDisplayMode}
-                                      getFillMode={getFillMode}
-                                    // getTag={getTag}
-                                    />
-                                    {getTag ? (getTag(class_)) : <></>}
-                                  </Box>
-                                );
-                              })}
-                          </Flex>
-                        </GridItem>
-                      );
-                    }
-                  )}
-                </Grid>
+                  {Array.from({ length: totalRowsToDraw - 1 }).map((_, r) => {
+                    const { day, pushDown } = convertRowToDay(r, totalDayRowsToDraw);
+                    return (
+                      <Box
+                        key={r}
+                        h={GRID_ITEM_HEIGHT_RESPONSIVE}
+                        style={{ gridColumn: `span ${totalColumnsToDraw - 1}` }}
+                      >
+                        <Flex h="100%" w="100%">
+                          {timetableList
+                            .filter(
+                              (class_) => class_.day === day && class_.pushDown === pushDown
+                            )
+                            .map((class_, i) => {
+                              return (
+                                <Box
+                                  key={i * 1000}
+                                  h="100%"
+                                  pos="relative"
+                                  w={`${calculateWidthPercent(
+                                    class_.startTime,
+                                    class_.endTime,
+                                    earliestTiming,
+                                    latestTiming
+                                  )}%`}
+                                  ml={`${calculateMarginLeftPercent(
+                                    calculateMinutesBeforeThePreviousClass(
+                                      class_,
+                                      timetableList,
+                                      earliestTiming
+                                    ),
+                                    earliestTiming,
+                                    latestTiming
+                                  )}%`}
+                                >
+                                  <TimetableSelectable
+                                    class_={class_}
+                                    property={class_.unselectable ? "static" : property(class_)}
+                                    onSelected={onSelected}
+                                    tinyMode={tinyMode}
+                                    selectedColor={selectedColor}
+                                    showLessonType={showLessonType}
+                                    showModuleCode={showModuleCode}
+                                    getClassNames={getClassNames}
+                                    getOverrideColor={getOverrideColor}
+                                    getDisplayMode={getDisplayMode}
+                                    getFillMode={getFillMode}
+                                  />
+                                  {getTag ? getTag(class_) : <></>}
+                                </Box>
+                              );
+                            })}
+                        </Flex>
+                      </Box>
+                    );
+                  })}
+                </Box>
 
                 {/* Table to draw the background */}
-                <Grid
-                  position="absolute"
+                <Box
+                  pos="absolute"
                   top={0}
                   left={0}
-                  templateRows={`repeat(${totalRowsToDraw - 1}, 1fr)`}
-                  templateColumns={`repeat(${totalColumnsToDraw - 1
-                    }, 1fr)`}
-                  width="100%"
-                  zIndex={-1}
-                  // borderLeft="2px"
-                  // borderRight={BORDER_WIDTH}
-                  // borderTop={BORDER_WIDTH}
-                  // borderBottom={BORDER_WIDTH}
-                  borderRightRadius={BORDER_RADIUS}
-                  borderColor={BORDER_COLOR}
+                  w="100%"
+                  style={{
+                    zIndex: -1,
+                    display: "grid",
+                    gridTemplateRows: `repeat(${totalRowsToDraw - 1}, 1fr)`,
+                    gridTemplateColumns: `repeat(${totalColumnsToDraw - 1}, 1fr)`,
+                    borderTopRightRadius: BORDER_RADIUS,
+                    borderBottomRightRadius: BORDER_RADIUS,
+                  }}
                 >
-                  {Array.from({ length: totalRowsToDraw - 1 }).map(
-                    (_, r) =>
-                      Array.from({
-                        length: totalColumnsToDraw - 1,
-                      }).map((__, c) => (
-                        <GridItem
-                          key={`${r}${c}`}
-                          height={GRID_ITEM_HEIGHT_RESPONSIVE}
-                          bgColor={
-                            c % 2 === 1
-                              ? ALTERNATE_EVEN_GRID_COLOR
-                              : ALTERNATE_ODD_GRID_COLOR
-                          }
-                          {...(doDrawTopBorder(
-                            r,
-                            totalDayRowsToDraw
-                          )
-                            ? {
-                              borderTop: BORDER_WIDTH,
-                              borderColor: BORDER_COLOR,
-                            }
-                            : {})}
-                          {...(c === totalColumnsToDraw - 2 &&
-                            r === 0 && {
-                            borderTopRightRadius:
-                              BORDER_RADIUS,
-                          })}
-                          {...(c === totalColumnsToDraw - 2 &&
+                  {Array.from({ length: totalRowsToDraw - 1 }).map((_, r) =>
+                    Array.from({ length: totalColumnsToDraw - 1 }).map((__, c) => (
+                      <Box
+                        key={`${r}${c}`}
+                        h={GRID_ITEM_HEIGHT_RESPONSIVE}
+                        bg={c % 2 === 1 ? ALTERNATE_EVEN_GRID_COLOR : ALTERNATE_ODD_GRID_COLOR}
+                        style={{
+                          ...(doDrawTopBorder(r, totalDayRowsToDraw) && { borderTop: BORDER }),
+                          ...(c === totalColumnsToDraw - 2 &&
+                            r === 0 && { borderTopRightRadius: BORDER_RADIUS }),
+                          ...(c === totalColumnsToDraw - 2 &&
                             r === totalRowsToDraw - 2 && {
-                            borderBottomRightRadius:
-                              BORDER_RADIUS,
-                          })}
-                        ></GridItem>
-                      ))
+                              borderBottomRightRadius: BORDER_RADIUS,
+                            }),
+                        }}
+                      />
+                    ))
                   )}
-                </Grid>
+                </Box>
               </Box>
-            </GridItem>
-
-
-          </Grid>
-        </Box>
-        <Flex justifyContent={"end"} mt={4} gap={'1rem'}>
-          {children}
-          {canDownload && <Button leftIcon={<DownloadIcon />} isLoading={isTakingScreenshot} onClick={() => takeScreenshot()} size="sm" colorScheme="blue"> Download as image </Button>}
-        </Flex>
-
-        {/* To be implemented */}
-        {/* <Box>
-          <HStack>
-            <Box width={'48px'} height={'32px'}>
-
-              <ExampleTimetableSelectableStatic />
             </Box>
-            <Text fontSize={DEFAULT_FONT_SIZE}>
-              Non-tutorial classes you already have
-            </Text>
-          </HStack>
-        </Box> */}
+          </Box>
+        </Box>
+        <Flex justify="flex-end" mt={16} gap="1rem">
+          {children}
+          {canDownload && (
+            <Button
+              leftSection={<TbDownload />}
+              loading={isTakingScreenshot}
+              onClick={() => takeScreenshot()}
+              size="sm"
+            >
+              Download as image
+            </Button>
+          )}
+        </Flex>
       </Stack>
     );
   };

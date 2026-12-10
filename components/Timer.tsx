@@ -1,6 +1,5 @@
-import { TimeIcon } from "@chakra-ui/icons";
-import { IconButton, Tooltip } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { TbClock } from "react-icons/tb";
 
 const Timer = () => {
     // calculate minutes and seconds until the next 15 minute interval
@@ -14,15 +13,12 @@ const Timer = () => {
         nextInterval === "00" ? now.getHours() + 1 : now.getHours();
 
     if (nextIntervalHour === 0) nextIntervalHour = "00";
+    const label = `Next notification wave at ${nextIntervalHour}:${nextInterval}`;
     return (
-        <Tooltip
-            label={`Next notification wave at ${nextIntervalHour}:${nextInterval}`}
-        >
-            <IconButton
-                icon={<TimeIcon />}
-                aria-label={`Next notification wave at ${nextIntervalHour}:${nextInterval}`}
-                variant="ghost"
-            />
+        <Tooltip label={label}>
+            <ActionIcon variant="subtle" color="gray" size="lg" aria-label={label}>
+                <TbClock />
+            </ActionIcon>
         </Tooltip>
     );
 };

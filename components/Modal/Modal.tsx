@@ -1,52 +1,28 @@
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalOverlay,
-  ModalProps,
-  useColorModeValue,
-  useDisclosure,
-} from "@chakra-ui/react";
+import { Button, Group, Modal, ModalProps } from "@mantine/core";
 import React, { memo } from "react";
 
+export type BasicModalProps = Pick<ModalProps, "opened" | "onClose" | "size">;
+
 const BasicModal: React.FC<{
-  props: ModalProps;
+  props: BasicModalProps;
   title: string;
   closeButton?: string;
   children: React.ReactNode;
 }> = ({ props, title, children, closeButton = "Close" }) => {
-  const bgColor = useColorModeValue("gray.50", "gray.700");
   return (
-    <>
-      {/* https://github.com/chakra-ui/chakra-ui/issues/844#issuecomment-643733445 */}
-      <Modal {...props}
-        blockScrollOnMount={false}
-        autoFocus={false}
-        returnFocusOnClose={false}
-      >
-        <ModalOverlay />
-        <ModalContent bgColor={bgColor}>
-          <ModalHeader>{title}</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody>{children}</ModalBody>
-
-          <ModalFooter>
-            <Button
-              colorScheme="blue"
-              mr={3}
-              onClick={props.onClose}
-            >
-              {closeButton}
-            </Button>
-            {/* <Button variant='ghost'>Secondary Action</Button> */}
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
-    </>
+    <Modal
+      {...props}
+      title={title}
+      lockScroll={false}
+      trapFocus={false}
+      returnFocus={false}
+      styles={{ title: { fontWeight: 700, fontSize: "1.25rem" } }}
+    >
+      {children}
+      <Group justify="flex-end" mt="md">
+        <Button onClick={props.onClose}>{closeButton}</Button>
+      </Group>
+    </Modal>
   );
 };
 

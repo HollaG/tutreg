@@ -1,42 +1,6 @@
 "use client";
 
-import {
-  Box,
-  Button,
-  Center,
-  Checkbox,
-  CheckboxGroup,
-  Flex,
-  FormControl,
-  FormHelperText,
-  Heading,
-  Icon,
-  Input,
-  InputGroup,
-  InputLeftAddon,
-  InputRightElement,
-  SimpleGrid,
-  Stack,
-  Step,
-  StepDescription,
-  StepIcon,
-  StepIndicator,
-  StepNumber,
-  Stepper,
-  StepSeparator,
-  StepStatus,
-  StepTitle,
-  Tag,
-  Text,
-  useBoolean,
-  useBreakpointValue,
-  useCheckbox,
-  useColorModeValue,
-  useSteps,
-  useToast,
-} from "@chakra-ui/react";
-import { Select } from "chakra-react-select";
-import NextLink from "next/link";
+import { Button, Group, Stack, Stepper, TextInput, useMatches } from "@mantine/core";
 import {
   Dispatch,
   FormEvent,
@@ -55,7 +19,6 @@ import { GetClassesResponse, GroupedByClassNo } from "../../../types/api";
 import { ClassOverview, Option, RootState } from "../../../types/types";
 import Entry from "../../../components/Sortables/Entry";
 
-import { ArrowDownIcon, DeleteIcon } from "@chakra-ui/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 
@@ -74,6 +37,7 @@ import { TelegramUser } from "telegram-login-button";
 import {
   ERROR_TOAST_OPTIONS,
   SUCCESS_TOAST_OPTIONS,
+  useToast,
 } from "../../../lib/toasts.utils";
 import { ContainedPage } from "../../../components/PageWrap/ContainedPage";
 
@@ -105,8 +69,8 @@ const generateOptionsForModule = (classes: ClassDB[]) => {
   };
 };
 
-const CURRENT_CLASS_COLOR = "orange.500";
-const DESIRED_CLASS_COLOR = "teal.500";
+const CURRENT_CLASS_COLOR = "orange.5";
+const DESIRED_CLASS_COLOR = "teal.5";
 
 const Step1: React.FC<{
   nextStep: () => void;
@@ -237,16 +201,12 @@ const Step1: React.FC<{
     };
 
     return (
-      <Stack spacing={3} width="100%">
-        <Center>
-          <Button
-            colorScheme="blue"
-            onClick={() => nextStep()}
-            isDisabled={!canGoStep2}
-          >
+      <Stack gap={12} w="100%">
+        <Group justify="center">
+          <Button onClick={() => nextStep()} disabled={!canGoStep2}>
             Next
           </Button>
-        </Center>
+        </Group>
         <ModuleSelect
           isMulti={false}
           onSelect={selectHandler}
@@ -259,15 +219,11 @@ const Step1: React.FC<{
           property={getProperty}
           selectedColor="orange"
         />
-        <Center>
-          <Button
-            colorScheme="blue"
-            onClick={() => nextStep()}
-            isDisabled={!canGoStep2}
-          >
+        <Group justify="center">
+          <Button onClick={() => nextStep()} disabled={!canGoStep2}>
             Next
           </Button>
-        </Center>
+        </Group>
       </Stack>
     );
   };
@@ -440,19 +396,13 @@ const ModuleSelectStep2: React.FC<{
     };
 
     return (
-      <Stack spacing={3} width="100%">
-        <Center>
-          <Button onClick={() => prevStep()}> Back </Button>
-          <Button
-            colorScheme="blue"
-            onClick={() => nextStep()}
-            ml={3}
-            isDisabled={!canGoStep3}
-          >
-            {" "}
-            Next{" "}
+      <Stack gap={12} w="100%">
+        <Group justify="center" gap={12}>
+          <Button variant="default" onClick={() => prevStep()}>Back</Button>
+          <Button onClick={() => nextStep()} disabled={!canGoStep3}>
+            Next
           </Button>
-        </Center>
+        </Group>
 
         <ModuleSelect
           isMulti={true}
@@ -477,18 +427,12 @@ const ModuleSelectStep2: React.FC<{
           staticClasses={staticClasses}
         />
 
-        <Center>
-          <Button onClick={() => prevStep()}> Back </Button>
-          <Button
-            colorScheme="blue"
-            onClick={() => nextStep()}
-            ml={3}
-            isDisabled={!canGoStep3}
-          >
-            {" "}
-            Next{" "}
+        <Group justify="center" gap={12}>
+          <Button variant="default" onClick={() => prevStep()}>Back</Button>
+          <Button onClick={() => nextStep()} disabled={!canGoStep3}>
+            Next
           </Button>
-        </Center>
+        </Group>
       </Stack>
     );
   };
@@ -562,24 +506,18 @@ const Step3: React.FC<{
     };
 
     return (
-      <Stack spacing={3} width="100%">
+      <Stack gap={12} w="100%">
         {/* <Box textAlign="right">
                 <Button colorScheme="blue" size="sm" onClick={setIsEqualRank.toggle}>
                     {isEqualRank ? 'Enable preference ranking' : 'Disable preference ranking'}
                 </Button>
             </Box> */}
-        <Center>
-          <Button onClick={() => prevStep()}> Back </Button>
-          <Button
-            colorScheme="blue"
-            onClick={() => submitHandler()}
-            ml={3}
-            isLoading={isSubmitting}
-          >
-            {" "}
-            Submit{" "}
+        <Group justify="center" gap={12}>
+          <Button variant="default" onClick={() => prevStep()}>Back</Button>
+          <Button onClick={() => submitHandler()} loading={isSubmitting}>
+            Submit
           </Button>
-        </Center>
+        </Group>
 
         <SwapCodeIndicator
           desiredModulesInfo={desiredModulesInfo}
@@ -596,53 +534,26 @@ const Step3: React.FC<{
           showModuleCode={!isInternalSwap}
           getClassNames={getClassNames}
         />
-        <FormControl>
-          <Stack>
-            <InputGroup>
-              <InputLeftAddon>Comments (opt.)</InputLeftAddon>
-              <Input
-                value={comments}
-                onChange={(e) => setComments(e.target.value)}
-              />
-            </InputGroup>
-            {/* <Checkbox defaultChecked>
-                        Show Telegram username publicly
-                    </Checkbox>
-                    <FormHelperText ml={2}>
-                        If unchecked, you will be notified when someone requests
-                        a swap through the website's Telegram bot.
-                    </FormHelperText> */}
-          </Stack>
-        </FormControl>
-        <Center>
-          <Button onClick={() => prevStep()}> Back </Button>
-          <Button
-            colorScheme="blue"
-            onClick={() => submitHandler()}
-            ml={3}
-            isLoading={isSubmitting}
-          >
-            {" "}
-            Submit{" "}
+        <TextInput
+          label="Comments (optional)"
+          value={comments}
+          onChange={(e) => setComments(e.currentTarget.value)}
+        />
+        <Group justify="center" gap={12}>
+          <Button variant="default" onClick={() => prevStep()}>Back</Button>
+          <Button onClick={() => submitHandler()} loading={isSubmitting}>
+            Submit
           </Button>
-        </Center>
+        </Group>
       </Stack>
     );
   };
 
 const CreateSwap = () => {
   // Stepper control
-  const stepsControl = useSteps({
-    count: 3,
-    index: 0,
-  });
-
-  const {
-    goToNext: nextStep,
-    goToPrevious: prevStep,
-    setActiveStep: setStep,
-    activeStep,
-  } = stepsControl;
+  const [activeStep, setStep] = useState(0);
+  const nextStep = () => setStep((step) => Math.min(step + 1, steps.length - 1));
+  const prevStep = () => setStep((step) => Math.max(step - 1, 0));
 
   // hooks
   const misc = useSelector((state: RootState) => state.misc);
@@ -797,42 +708,17 @@ const CreateSwap = () => {
     }
   };
 
-  const [orientation, setOrientation] = useState<"vertical" | "horizontal">(
-    "horizontal"
-  );
-  const hookOrientation = useBreakpointValue({
+  const orientation = useMatches<"vertical" | "horizontal">({
     base: "vertical",
     md: "horizontal",
   });
-  useEffect(() => {
-    if (hookOrientation) {
-      setOrientation(hookOrientation as "vertical" | "horizontal");
-    }
-  }, [hookOrientation]);
 
   return (<ContainedPage>
     {user && (
-      <Stack spacing={5} alignItems="center" h="100%">
-        <Stepper index={activeStep} w="100%" orientation={orientation}>
+      <Stack gap={20} align="center" h="100%">
+        <Stepper active={activeStep} w="100%" orientation={orientation}>
           {steps.map((step, index) => (
-            <Step key={index}>
-              <StepIndicator>
-                <StepStatus
-                  complete={<StepIcon />}
-                  incomplete={<StepNumber />}
-                  active={<StepNumber />}
-                />
-              </StepIndicator>
-
-              <Box flexShrink="0">
-                <StepTitle>{step.label}</StepTitle>
-                {/* <StepDescription>
-                                    {step.description}
-                                </StepDescription> */}
-              </Box>
-
-              <StepSeparator />
-            </Step>
+            <Stepper.Step key={index} label={step.label} />
           ))}
         </Stepper>
 

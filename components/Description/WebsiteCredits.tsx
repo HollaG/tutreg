@@ -1,40 +1,28 @@
-import { Link, Stack, Text } from "@chakra-ui/react";
+import { Anchor, Stack, Text } from "@mantine/core";
 
 const WebsiteCredits = () => {
     return (
-        <Stack spacing={3} mb={2}>
+        <Stack gap={12} mb={8}>
             <Text>
                 This website was made by{" "}
-                <Link
-                    isExternal
-                    href="https://marcussoh.com"
-                    textDecoration="underline"
-                >
-                    {/* <Highlight
-                        query={"Marcus Soh"}
-                        styles={{ px: "1", py: "1", bg: "blue.100" }}
-                    > */}
+                <Anchor href="https://marcussoh.com" target="_blank" underline="always" c="inherit">
                     Marcus Soh
-                    {/* </Highlight> */}
-                </Link>
+                </Anchor>
                 , and is open-source. View the{" "}
-                <Link
-                    isExternal
+                <Anchor
                     href="https://github.com/HollaG/tutreg"
-                    textDecoration="underline"
+                    target="_blank"
+                    underline="always"
+                    c="inherit"
                 >
                     GitHub Repository
-                </Link>{" "}
+                </Anchor>{" "}
             </Text>
             <Text>
                 Data sourced from{" "}
-                <Link
-                    isExternal
-                    href="https://nusmods.com"
-                    textDecoration="underline"
-                >
+                <Anchor href="https://nusmods.com" target="_blank" underline="always" c="inherit">
                     NUSMods.com
-                </Link>
+                </Anchor>
                 . Thank you!
             </Text>
         </Stack>

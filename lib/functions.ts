@@ -459,23 +459,24 @@ export const convertDayToAbbrev = (day: string) => {
   return day.slice(0, 3);
 };
 
+// Mantine palette names (Mantine has no "purple"; "grape" is the equivalent)
 const COLOR_INDEX_WITH_SHADE = [
-  "red.500",
-  "cyan.500",
-  "yellow.500",
-  "purple.500",
-  "green.500",
-  "teal.500",
-  "orange.500",
-  "blue.500",
-  "pink.500",
+  "red.5",
+  "cyan.5",
+  "yellow.5",
+  "grape.5",
+  "green.5",
+  "teal.5",
+  "orange.5",
+  "blue.5",
+  "pink.5",
 ];
 
 const COLOR_INDEX = [
   "red",
   "cyan",
   "yellow",
-  "purple",
+  "grape",
   "green",
   "teal",
   "orange",

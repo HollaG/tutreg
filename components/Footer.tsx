@@ -1,54 +1,36 @@
-import {
-    Box,
-    Container,
-    Flex,
-    Kbd,
-    Stack,
-    Text,
-    useColorModeValue,
-} from "@chakra-ui/react";
+import { Box, Container, Flex, Kbd, Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
-import { BrowserView, isMobile } from "react-device-detect";
+import { isMobile } from "react-device-detect";
+import { lightDark } from "../lib/colors";
 import WebsiteCredits from "./Description/WebsiteCredits";
 
 const Footer = () => {
-    const footerColor = useColorModeValue("gray.50", "blue.900");
-
     const [showShortcuts, setShowShortcuts] = useState(false);
 
     useEffect(() => {
         setShowShortcuts(!isMobile);
-    }, [isMobile]);
+    }, []);
     return (
-        <Box bgColor={footerColor} py={5}>
-            <Container maxWidth="container.lg">
-                <Flex
-                    justifyContent={"space-between"}
-                    alignItems="center"
-                    flexWrap={"wrap"}
-                >
+        <Box bg={lightDark("gray.0", "blue.9")} py={20}>
+            <Container size="lg">
+                <Flex justify="space-between" align="center" wrap="wrap">
                     <WebsiteCredits />
 
                     {showShortcuts && (
-                        <Stack spacing={0} textAlign="right">
-                            <Text
-                                textAlign={"center"}
-                                fontWeight="semibold"
-                                textDecor={"underline"}
-                                fontSize="sm"
-                            >
+                        <Stack gap={0} ta="right">
+                            <Text ta="center" fw={600} td="underline" fz="sm">
                                 Shortcuts
                             </Text>
-                            <Text fontSize="xs">
+                            <Text fz="xs">
                                 <Kbd>x</Kbd> : Night mode
                             </Text>
-                            <Text fontSize="xs">
+                            <Text fz="xs">
                                 <Kbd>o</Kbd> or <Kbd>r</Kbd> : Order page
                             </Text>
-                            <Text fontSize="xs">
+                            <Text fz="xs">
                                 <Kbd>s</Kbd> : Swap page
                             </Text>
-                            <Text fontSize="xs">
+                            <Text fz="xs">
                                 <Kbd>c</Kbd> : Create swap
                             </Text>
                         </Stack>

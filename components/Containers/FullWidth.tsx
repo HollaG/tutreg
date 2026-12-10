@@ -1,4 +1,4 @@
-import { Box } from "@chakra-ui/react";
+import { Box } from "@mantine/core";
 import { ReactNode } from "react";
 
 const FullWidth: React.FC<{
@@ -6,13 +6,12 @@ const FullWidth: React.FC<{
 }> = ({ children }) => {
     return (
         <Box
-            width={"100vw"}
+            w="100vw"
+            pos="relative"
             left="50%"
             right="50%"
-            marginLeft={'-50vw'}
-            marginRight={'-50vw'}
-            position={"relative"}
-          
+            ml="-50vw"
+            mr="-50vw"
         >
             {children}
         </Box>

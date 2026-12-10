@@ -1,12 +1,10 @@
-import { Progress, Spinner, Stack, Text } from "@chakra-ui/react";
+import { Progress, Stack } from "@mantine/core";
 
 const Loading: React.FC = () => {
-    return <Stack> 
-        {/* <Spinner/> */}
-        {/* <Text> Loading... </Text> */}
-
-        <Progress size='xs' isIndeterminate />
-        
-    </Stack>;
+    return (
+        <Stack>
+            <Progress size="xs" value={100} animated />
+        </Stack>
+    );
 };
 export default Loading;

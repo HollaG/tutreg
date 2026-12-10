@@ -1,15 +1,4 @@
-import {
-    Badge,
-    Button,
-    Center,
-    Flex,
-    Heading,
-    Image,
-    Link,
-    Stack,
-    Text,
-    useColorModeValue,
-} from "@chakra-ui/react";
+import { Center, Flex, Image, Paper, Stack, Text, Title } from "@mantine/core";
 import { ReactNode } from "react";
 
 export default function FancyCard({
@@ -23,58 +12,35 @@ export default function FancyCard({
     content?: string;
     children?: ReactNode;
 }) {
-    const color = useColorModeValue(
-        "gray.700",
-        "gray.400"
-    )
     return (
-        <Center py={6}>
-            <Stack
-                borderWidth="1px"
-                borderRadius="lg"
-                // w={{ sm: "100%", md: "540px" }}
-                w="full"
-                direction={{ base: "column", md: "row" }}
-                // bg={useColorModeValue("white", "gray.900")}
-                boxShadow={"2xl"}
-                padding={4}
-            >
+        <Center py={24}>
+            <Paper withBorder radius="lg" shadow="xl" p={16} w="100%">
                 {children ? (
                     children
                 ) : (
-                    <>
-                        <Flex flex={5}>
-                            <Image
-                                objectFit="contain"
-                                boxSize="100%"
-                                src={src}
-                            />
+                    <Flex direction={{ base: "column", md: "row" }} gap={8}>
+                        <Flex style={{ flex: 5 }}>
+                            <Image fit="contain" w="100%" h="100%" src={src} alt={header} />
                         </Flex>
 
                         <Stack
-                            flex={1}
-                            flexDirection="column"
-                            justifyContent="center"
-                            alignItems="center"
-                            p={1}
-                            pt={2}
+                            style={{ flex: 1 }}
+                            justify="center"
+                            align="center"
+                            p={4}
+                            pt={8}
                         >
-                            <Heading fontSize={"2xl"} fontFamily={"body"}>
+                            <Title order={3} fz="1.5rem" ff="text">
                                 {header}
-                            </Heading>
+                            </Title>
 
-                            <Text
-                                textAlign={"center"}
-                                color={color}
-                                px={3}
-                            >
+                            <Text ta="center" c="dimmed" px={12}>
                                 {content}
                             </Text>
-                            {children}
                         </Stack>
-                    </>
+                    </Flex>
                 )}
-            </Stack>
+            </Paper>
         </Center>
     );
 }

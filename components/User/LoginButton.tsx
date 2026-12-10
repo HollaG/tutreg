@@ -1,8 +1,8 @@
-import { useToast } from "@chakra-ui/react";
+
 import { useDispatch } from "react-redux";
 import TelegramLoginButton, { TelegramUser } from "telegram-login-button";
 import { sendPOST } from "../../lib/fetcher";
-import { ERROR_TOAST_OPTIONS } from "../../lib/toasts.utils";
+import { ERROR_TOAST_OPTIONS, useToast } from "../../lib/toasts.utils";
 import { LoginResponse } from "../../types/api";
 import { miscActions } from "../../store/misc";
 import { userActions } from "../../store/user";
