@@ -74,8 +74,9 @@ export default function CallToAction() {
                         spacing={{ base: 4, sm: 6 }}
                         direction={{ base: "column", sm: "row" }}
                     >
-                        <NextLink href="/order">
-                            <Button
+                        <Button
+                                as={NextLink}
+                                href="/order"
                                 rounded={"full"}
                                 size={"lg"}
                                 fontWeight={"normal"}
@@ -97,10 +98,10 @@ export default function CallToAction() {
                             >
                                 Rank Classes
                             </Button>
-                        </NextLink>
 
-                        <NextLink href="/swap">
-                            <Button
+                        <Button
+                                as={NextLink}
+                                href="/swap"
                                 rounded={"full"}
                                 size={"lg"}
                                 fontWeight={"normal"}
@@ -123,7 +124,6 @@ export default function CallToAction() {
                                     color: "#111"
                                 }}>NEW</Tag>
                             </Button>
-                        </NextLink>
                     </Stack>
                 </Stack>
                 {/* <Flex

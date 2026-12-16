@@ -1,11 +1,10 @@
-import { getInitialState } from "@dnd-kit/core/dist/store";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { canBeBidFor } from "../lib/functions";
-import { Data } from "../pages/api/import";
+import { Data } from "../types/api";
 import { TimetableLessonEntry } from "../types/timetable";
 import { ModuleCodeLessonType, ClassOverview } from "../types/types";
-import { FullInfo } from "../pages/swap/create";
+import { FullInfo } from "../types/swap";
 
 const AY = process.env.NEXT_PUBLIC_AY || "";
 const SEM = process.env.NEXT_PUBLIC_SEM || "";

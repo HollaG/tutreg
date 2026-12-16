@@ -34,7 +34,7 @@ import { MdNotificationsActive, MdNotificationsOff } from "react-icons/md";
 import { sendPOST } from "../lib/fetcher";
 import { miscActions } from "../store/misc";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { usePathname, useRouter } from "next/navigation";
 import UserAvatar from "./User/UserAvatar";
 import useKeyPress from "../hooks/useKeyPress";
 import Mousetrap from "mousetrap";
@@ -114,6 +114,7 @@ export default function Nav() {
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   // Handle user
   const userState = useSelector((state: RootState) => state.user);
@@ -194,7 +195,7 @@ export default function Nav() {
             <Center>
               <IconButton
                 visibility={
-                  router.pathname === "/"
+                  pathname === "/"
                     ? "hidden"
                     : "visible"
                 }
@@ -208,14 +209,11 @@ export default function Nav() {
                 aria-label="Go back"
               />
             </Center>
-            <NextLink passHref href={"/"}>
-              {/* <Link>ModRank 🔢</Link> */}
-              <Link>
-                <Heading fontSize="lg" lineHeight={"40px"}>
-                  TutReg
-                </Heading>
-              </Link>
-            </NextLink>
+            <Link as={NextLink} href="/">
+              <Heading fontSize="lg" lineHeight={"40px"}>
+                TutReg
+              </Heading>
+            </Link>
           </Flex>
 
           <Flex alignItems={"center"}>

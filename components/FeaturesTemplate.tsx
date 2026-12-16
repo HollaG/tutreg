@@ -16,7 +16,6 @@ import {
     useColorModeValue,
 } from "@chakra-ui/react";
 import { CheckIcon } from "@chakra-ui/icons";
-import Head from "next/head";
 import NextLink from "next/link";
 
 // Replace test data with your own
@@ -187,12 +186,12 @@ const CTAButton: React.FC<{
 export default function FeaturesTemplate() {
     return (
         <>
-            <Head>
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"
-                    rel="stylesheet"
-                />
-            </Head>
+            {/* React 19 hoists this stylesheet into <head> */}
+            <link
+                href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"
+                rel="stylesheet"
+                precedence="default"
+            />
             <Box p={4}>
                 <Stack
                     spacing={6}

@@ -9,7 +9,7 @@ import {
     MenuGroup,
 } from "@chakra-ui/react";
 import { keepAndCapFirstThree } from "../../lib/functions";
-import { FullInfo } from "../../pages/swap/create";
+import { FullInfo } from "../../types/swap";
 
 type RequestButtonProps = {
     onClick: (option: FullInfo) => void;

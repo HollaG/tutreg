@@ -4,6 +4,7 @@
 // Output:
 
 import { ClassDB } from "../types/db";
+import type { GroupedByClassNo } from "../types/api";
 import { Option } from "../types/types";
 import {
   LessonType,
@@ -514,4 +515,31 @@ export const getModuleColor = (
   const index = colorMap.indexOf(moduleCodeLessonType);
   const color = COLOR_INDEX[index % COLOR_INDEX.length];
   return color;
+};
+
+/**
+ * Converts the result of the API call into an array to be
+ * displayed in the timetable, with each element being an objecty
+ * representing the class, containing an array of the possible classes
+ * per moduleCode/LessonType/ClassNo.
+ *
+ * (Some classNos might have more than 1 class / lesson)
+ *
+ * @param param0
+ * @returns
+ */
+export const convertToTimetableList = (data: GroupedByClassNo) => {
+  return Object.keys(data)
+    .filter((classNo) => data[classNo].length !== 0)
+    .map((classNo) => {
+      const classes = data[classNo];
+      return {
+        classNo,
+        moduleCode: classes[0].moduleCode,
+        lessonType: classes[0].lessonType,
+        moduleName: classes[0].moduleName,
+        size: classes[0].size,
+        classes,
+      };
+    });
 };

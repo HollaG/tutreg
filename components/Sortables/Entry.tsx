@@ -4,8 +4,6 @@ import {
     ChakraStyledOptions,
     useColorModeValue,
 } from "@chakra-ui/react";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import React from "react";
 
 interface Props extends ChakraProps {

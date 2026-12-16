@@ -154,7 +154,7 @@ export default function CTA_GENERAL({
                             h={"100%"}
                             src={image}
                         /> */}
-                            <NextImage src={image} />
+                            <NextImage src={image} alt={title} />
                         </Box>
                     </Flex>
                 )}

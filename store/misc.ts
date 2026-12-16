@@ -1,9 +1,9 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { TelegramUser } from "telegram-login-button";
 import { canBeBidFor } from "../lib/functions";
-import { Data } from "../pages/api/import";
+import { Data } from "../types/api";
 import { ModuleCodeLessonType, ClassOverview } from "../types/types";
-import { FullInfo, HalfInfo } from "../pages/swap/create";
+import { FullInfo, HalfInfo } from "../types/swap";
 
 const loadState = () => {
   try {

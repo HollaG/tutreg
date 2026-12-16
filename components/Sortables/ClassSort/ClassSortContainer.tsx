@@ -29,7 +29,7 @@ import {
   encodeLessonTypeToShorthand,
   getModuleColorWithShade,
 } from "../../../lib/functions";
-import { Data } from "../../../pages/api/import";
+import { Data } from "../../../types/api";
 import { LessonType } from "../../../types/modules";
 import BasicModal from "../../Modal/Modal";
 import TimetableModal from "../../Timetable/TimetableModal";
