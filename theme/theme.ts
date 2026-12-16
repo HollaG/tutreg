@@ -1,34 +1,20 @@
-// 1. import `extendTheme` function
-import {
-  defineStyleConfig,
-  extendTheme,
-  withDefaultColorScheme,
-  type ThemeConfig,
-} from "@chakra-ui/react";
-import { components } from "react-select";
-import { Button } from "./components/button";
+import { Container, createTheme, rem } from "@mantine/core";
 
-// 2. Add your color mode config
-const config: ThemeConfig = {
-  initialColorMode: "system",
-  useSystemColorMode: true,
-};
-
-// 3. extend the theme
-const theme = extendTheme({
-  config,
-
-  fonts: {
-    heading: `'Lexend', sans-serif`,
-    body: `'Inter', sans-serif`,
+const theme = createTheme({
+  fontFamily: "'Inter', sans-serif",
+  headings: {
+    fontFamily: "'Lexend', sans-serif",
   },
-
+  primaryColor: "blue",
+  defaultRadius: "md",
   components: {
-    Button,
+    // Keep the page width used before the Mantine migration (Chakra's container.lg = 1024px)
+    Container: Container.extend({
+      vars: (_, { size }) => ({
+        root: size === "lg" ? { "--container-size": rem(1024) } : {},
+      }),
+    }),
   },
 });
 
-export default extendTheme(
-  theme
-  // withDefaultColorScheme({ colorScheme: "purple" })
-);
+export default theme;

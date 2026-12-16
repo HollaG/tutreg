@@ -1,23 +1,8 @@
-import {
-  Box,
-  Button,
-  Center,
-  Divider,
-  Flex,
-  Heading,
-  Icon,
-  Modal,
-  SimpleGrid,
-  Stack,
-  Text,
-  useColorModeValue,
-  useDisclosure,
-} from "@chakra-ui/react";
-import { useCallback, useEffect, useState } from "react";
+import { Box, Button, Divider, Flex, Stack, Text } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { Fragment, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Select } from "chakra-react-select";
 import { Option, RootState } from "../../../types/types";
-import Card from "../../Card/Card";
 import Entry from "../Entry";
 import { arrayMove, List } from "react-movable";
 import { classesActions } from "../../../store/classesReducer";
@@ -29,9 +14,9 @@ import {
   encodeLessonTypeToShorthand,
   getModuleColorWithShade,
 } from "../../../lib/functions";
-import { Data } from "../../../pages/api/import";
+import { Data } from "../../../types/api";
 import { LessonType } from "../../../types/modules";
-import BasicModal from "../../Modal/Modal";
+import ColorDot from "../../Indicators/ColorDot";
 import TimetableModal from "../../Timetable/TimetableModal";
 import { miscActions } from "../../../store/misc";
 
@@ -55,7 +40,7 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
   }, [miscState]);
 
   // Handle adding modal
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [isOpen, { open: onOpen, close: onClose }] = useDisclosure();
   const [selectedModuleCodeLessonType, setSelectedModuleCodeLessonType] =
     useState<string>("");
 
@@ -93,53 +78,35 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
         selectedModuleCodeLessonType={selectedModuleCodeLessonType}
       ></TimetableModal>
 
-      <Stack spacing={6} divider={<Divider />}>
+      <Stack gap={24}>
         {loadedData &&
-          loadedData.moduleOrder.map(
-            (moduleCodeLessonType, index) => (
-              // <Card key={index}>
-              <Stack spacing={3} key={index} id={`class-sort-container-${moduleCodeLessonType}`}>
-                <Box textAlign="left">
-                  <Flex
-                    key={index}
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={1}
-                  >
-                    <Text
-                      size="sm"
-                      fontWeight="semibold"
-                      display="flex"
-                      alignItems={"center"}
-                    >
-                      <Icon
-                        viewBox="0 0 200 200"
-                        color={getModuleColorWithShade(
-                          data.colorMap,
-                          moduleCodeLessonType
-                        )}
-                        mr={2}
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
-                        />
-                      </Icon>
+          loadedData.moduleOrder.map((moduleCodeLessonType, index) => (
+            <Fragment key={index}>
+              {index > 0 && <Divider />}
+              <Stack gap={12} id={`class-sort-container-${moduleCodeLessonType}`}>
+                <Box ta="left">
+                  <Flex justify="space-between" align="center" mb={4}>
+                    <Text fz="sm" fw={600} display="flex" style={{ alignItems: "center" }}>
+                      <ColorDot
+                        color={getModuleColorWithShade(data.colorMap, moduleCodeLessonType)}
+                      />
                       {index + 1}. {moduleCodeLessonType}
                     </Text>
-                    {currentlyActiveModifyingMCLT === moduleCodeLessonType ? <Button size="xs" colorScheme="green" onClick={() => {
-                      // setIsModifying(false)
-                      // setSelectedClass(null)
-                      dispatch(miscActions.setTimetableModifyingMode(null))
-                    }}> Finish editing </Button> : <Button
-                      colorScheme="blue"
-                      onClick={() =>
-                        handleOpen(moduleCodeLessonType)
-                      }
-                      size="xs"
-                    >
-                      Add classes
-                    </Button>}
+                    {currentlyActiveModifyingMCLT === moduleCodeLessonType ? (
+                      <Button
+                        size="xs"
+                        color="green"
+                        onClick={() => {
+                          dispatch(miscActions.setTimetableModifyingMode(null));
+                        }}
+                      >
+                        Finish editing
+                      </Button>
+                    ) : (
+                      <Button onClick={() => handleOpen(moduleCodeLessonType)} size="xs">
+                        Add classes
+                      </Button>
+                    )}
                   </Flex>
 
                   {showAdditionalDetails && (
@@ -158,10 +125,7 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                         {checkMultipleDifferentWeeks(
                           loadedData.totalModuleCodeLessonTypeMap[
                             moduleCodeLessonType
-                          ]?.map(
-                            (e) =>
-                              e.classes[0].weeks
-                          )
+                          ]?.map((e) => e.classes[0].weeks)
                         )
                           ? "vary by class"
                           : combineNumbers(
@@ -169,10 +133,7 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                               moduleCodeLessonType
                             ]?.[0].classes[0].weeks
                               .toString()
-                              .replace(
-                                /\[|\]/g,
-                                ""
-                              )
+                              .replace(/\[|\]/g, "")
                               .split(",")
                           )}
                       </Text>{" "}
@@ -180,21 +141,13 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                   )}
                 </Box>
 
-                <ClassList
-                  moduleCodeLessonType={moduleCodeLessonType}
-                  showAdd={true}
-                />
-                {!loadedData.selectedClasses[
-                  moduleCodeLessonType
-                ] && <Text> No classes selected yet! </Text>}
-
-
+                <ClassList moduleCodeLessonType={moduleCodeLessonType} showAdd={true} />
+                {!loadedData.selectedClasses[moduleCodeLessonType] && (
+                  <Text> No classes selected yet! </Text>
+                )}
               </Stack>
-
-              // </Card>
-            )
-          )}
-        {/* </SimpleGrid> */}
+            </Fragment>
+          ))}
       </Stack>
     </>
   );

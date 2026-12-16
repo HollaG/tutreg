@@ -1,13 +1,6 @@
-import {
-    ModalProps,
-    useFocusEffect,
-    useFormErrorStyles,
-} from "@chakra-ui/react";
 import React from "react";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { classesActions } from "../../store/classesReducer";
-import { RootState } from "../../types/types";
 import BasicModal from "../Modal/Modal";
 import TimetableContainer from "./TimetableContainer";
 
@@ -18,9 +11,7 @@ const TimetableModal: React.FC<{
     onClose: () => void;
     selectedModuleCodeLessonType: string;
 }> = (props) => {
-    const cleanedProps: any = { ...props };
-    const mclt = cleanedProps.selectedModuleCodeLessonType;
-    delete cleanedProps.selectedModuleCodeLessonType;
+    const mclt = props.selectedModuleCodeLessonType;
 
     // Try not to update the redux store too many times.
     const dispatch = useDispatch();
@@ -37,13 +28,11 @@ const TimetableModal: React.FC<{
 
     return (
         <BasicModal
-            props={
-                {
-                    size: "6xl",
-                    isOpen: props.isOpen,
-                    onClose: closeHandler,
-                } as ModalProps
-            }
+            props={{
+                size: "72rem",
+                opened: props.isOpen,
+                onClose: closeHandler,
+            }}
             title={props.selectedModuleCodeLessonType}
             closeButton="Save & close"
         >

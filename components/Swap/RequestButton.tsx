@@ -1,52 +1,46 @@
-import { ChevronDownIcon } from "@chakra-ui/icons";
-import {
-    Menu,
-    MenuButton,
-    Button,
-    MenuList,
-    MenuItem,
-    MenuOptionGroup,
-    MenuGroup,
-} from "@chakra-ui/react";
+import { Button, Menu, MantineSize } from "@mantine/core";
+import { TbChevronDown } from "react-icons/tb";
 import { keepAndCapFirstThree } from "../../lib/functions";
-import { FullInfo } from "../../pages/swap/create";
+import { FullInfo } from "../../types/swap";
 
 type RequestButtonProps = {
     onClick: (option: FullInfo) => void;
     options: FullInfo[];
-    size: string;
+    size: MantineSize;
 };
 
 const RequestButton = ({ options, onClick, size }: RequestButtonProps) => {
     return (
         <Menu>
-            <MenuButton
-                as={Button}
-                rightIcon={<ChevronDownIcon />}
-                size={size}
-                colorScheme="blue"
-                onClick={(e) => e.stopPropagation()}
-            >
-                Request
-            </MenuButton>
-            <MenuList>
-                <MenuGroup title="What class do you have?">
-                    {options.map((option, i) => (
-                        <MenuItem
-                            key={i}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onClick(option);
-                            }}
-                        >
-                            {" "}
-                            {option.moduleCode}{" "}
-                            {keepAndCapFirstThree(option.lessonType)}{" "}
-                            {option.classNo}{" "}
-                        </MenuItem>
-                    ))}
-                </MenuGroup>
-            </MenuList>
+            <Menu.Target>
+                <Button
+                    rightSection={<TbChevronDown />}
+                    size={size}
+                    onClick={(e) => {
+                        // may sit inside a link (SwapCard); don't navigate
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }}
+                >
+                    Request
+                </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+                <Menu.Label>What class do you have?</Menu.Label>
+                {options.map((option, i) => (
+                    <Menu.Item
+                        key={i}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onClick(option);
+                        }}
+                    >
+                        {option.moduleCode}{" "}
+                        {keepAndCapFirstThree(option.lessonType)}{" "}
+                        {option.classNo}
+                    </Menu.Item>
+                ))}
+            </Menu.Dropdown>
         </Menu>
     );
 };

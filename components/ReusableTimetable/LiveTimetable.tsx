@@ -7,15 +7,17 @@ import { ClassOverview, Option, RootState } from "../../types/types"
 import { classesActions, ClassState } from "../../store/classesReducer"
 import { TimetableLessonEntry } from "../../types/timetable"
 import { getModuleColor } from "../../lib/functions"
-import { Alert, AlertIcon, Button, Flex, LightMode, ModalProps, Stack, Tag, Text, Tooltip, useDisclosure } from "@chakra-ui/react"
+import { Alert, Badge, Button, Flex, Stack, Text, Tooltip } from "@mantine/core"
+import { useDisclosure } from "@mantine/hooks"
 import ModuleSelect from "../Select/ModuleSelect"
 import BasicModal from "../Modal/Modal";
 import TimetableContainer from "../Timetable/TimetableContainer"
-import { GetClassesResponse } from "../../pages/api/swap/getClasses"
+import { GetClassesResponse } from "../../types/api"
 import { LessonType } from "../../types/modules"
 import { sendPOST } from "../../lib/fetcher"
-import { convertToTimetableList, FullInfo, HalfInfo } from "../../pages/swap/create"
-import { AddIcon, EditIcon, InfoIcon, QuestionIcon } from "@chakra-ui/icons"
+import { convertToTimetableList } from "../../lib/functions"
+import { FullInfo, HalfInfo } from "../../types/swap"
+import { TbHelp, TbInfoCircle, TbPlus } from "react-icons/tb"
 import { miscActions } from "../../store/misc"
 export const LiveTimetable: React.FC = () => {
   const _classesInfo = useSelector((state: RootState) => state.classesInfo)
@@ -23,8 +25,8 @@ export const LiveTimetable: React.FC = () => {
   const currentlyHoveredClass = useSelector((state: RootState) => state.misc.currentlyHoveredClassInMain);
   const dualMode = useSelector((state: RootState) => state.misc.dualMode);
 
-  const { isOpen: isAddOpen, onOpen: onAddOpen, onClose: onAddClose } = useDisclosure()
-  const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onClose: onDeleteClose } = useDisclosure()
+  const [isAddOpen, { open: onAddOpen, close: onAddClose }] = useDisclosure()
+  const [isDeleteOpen, { open: onDeleteOpen, close: onDeleteClose }] = useDisclosure()
   const [classForDeletion, setClassForDeletion] = useState<TimetableLessonEntry | null>(null);
 
   const [classesInfo, setClassesInfo] = useState<ClassState | null>(null)
@@ -130,12 +132,15 @@ export const LiveTimetable: React.FC = () => {
     if (index === -1) {
       return undefined
     }
-    return <LightMode><Tag size='sm' colorScheme={getColor(cls)} style={{
+    const color = getColor(cls)
+    return <Badge size="sm" radius="sm" style={{
       position: "absolute",
       bottom: "5.5px",
       right: "3%",
-      transform: "scale(0.95)"
-    }}>{`#${index + 1}`}</Tag> </LightMode>
+      transform: "scale(0.95)",
+      backgroundColor: `var(--mantine-color-${color}-1)`,
+      color: `var(--mantine-color-${color}-9)`,
+    }}>{`#${index + 1}`}</Badge>
   }
 
   const getModuleCodeLessonTypeKey = (class_: { moduleCode: string; lessonType: string; isTA?: boolean }) =>
@@ -417,44 +422,50 @@ export const LiveTimetable: React.FC = () => {
 
     >
 
-      <Flex grow={1}>
-
-        <Tooltip label='Click on a biddable class to add / remove class options, then click "Finish editing" when you are done.     Click on a reference class to remove it.'>
-
-          <Button size="sm" leftIcon={<QuestionIcon />}> Usage tips </Button>
+      <Flex style={{ flexGrow: 1 }}>
+        <Tooltip
+          multiline
+          w={320}
+          label='Click on a biddable class to add / remove class options, then click "Finish editing" when you are done. Click on a reference class to remove it.'
+        >
+          <Button size="sm" variant="default" leftSection={<TbHelp />}>Usage tips</Button>
         </Tooltip>
       </Flex>
-      {isModifying ?
-        <Button size="sm" colorScheme="green" onClick={() => {
-          // setIsModifying(false)
-          // setSelectedClass(null)
-          dispatch(miscActions.setTimetableModifyingMode(null))
-        }}> Finish editing </Button>
-
-        : <></>}
-      <Tooltip label="Add a class (e.g. a Lecture) for your reference. This will not affect your tutorial ranking, and you can remove the class simply by clicking on it. Reference classes have a diagonal stripe pattern background.">
-        {<Button leftIcon={<AddIcon />} size="sm" variant="subtle" colorScheme="blue" onClick={() => onAddOpen()}> Add reference class </Button>}
-
+      {isModifying ? (
+        <Button
+          size="sm"
+          color="green"
+          onClick={() => {
+            dispatch(miscActions.setTimetableModifyingMode(null))
+          }}
+        >
+          Finish editing
+        </Button>
+      ) : (
+        <></>
+      )}
+      <Tooltip
+        multiline
+        w={320}
+        label="Add a class (e.g. a Lecture) for your reference. This will not affect your tutorial ranking, and you can remove the class simply by clicking on it. Reference classes have a diagonal stripe pattern background."
+      >
+        <Button leftSection={<TbPlus />} size="sm" variant="light" onClick={() => onAddOpen()}>
+          Add reference class
+        </Button>
       </Tooltip>
-
-
     </Timetable>
 
 
     <BasicModal
-      props={
-        {
-          size: "6xl",
-          isOpen: isAddOpen,
-
-          onClose: closeHandler,
-        } as ModalProps
-      }
+      props={{
+        size: "72rem",
+        opened: isAddOpen,
+        onClose: closeHandler,
+      }}
       title={"Add a class (for reference only - will not appear in Ranking)"}
       closeButton="Save & close"
     >
-      <Alert status="info" mb={3}>
-        <AlertIcon />
+      <Alert color="blue" icon={<TbInfoCircle />} mb={12}>
         Add a class (e.g. a Lecture) for your reference. This will not affect your tutorial ranking, and you can remove the class simply by clicking on it. Reference classes have a diagonal stripe pattern background.
       </Alert>
       <ModuleSelect
@@ -473,20 +484,19 @@ export const LiveTimetable: React.FC = () => {
 
     </BasicModal>
     <BasicModal props={{
-      isOpen: isDeleteOpen,
+      opened: isDeleteOpen,
       onClose: onDeleteClose,
-      size: "xl"
-    } as ModalProps}
+      size: "36rem"
+    }}
       title={`Remove reference class ${classForDeletion?.moduleCode} ${classForDeletion?.lessonType} ${classForDeletion?.classNo} from timetable?`}
       closeButton="Cancel"
 
     >
-      <Alert status="info" mb={3}>
-        <AlertIcon />
+      <Alert color="blue" icon={<TbInfoCircle />} mb={12}>
         You reached this screen because you clicked on a reference class (angled striped background) in your timetable.
       </Alert>
       <Text>Are you sure you want to remove this reference class {classForDeletion?.moduleCode} {classForDeletion?.lessonType} {classForDeletion?.classNo} from your timetable?</Text>
-      <Button width={"100%"} mt={4} colorScheme="red" onClick={deleteHandler}> Yes, remove class </Button>
+      <Button fullWidth mt={16} color="red" onClick={deleteHandler}>Yes, remove class</Button>
     </BasicModal>
   </Stack>
 }

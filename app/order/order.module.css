@@ -1,0 +1,40 @@
+/* Two-pane layout: ranking steps + live timetable side by side from xl up */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 6rem;
+  column-gap: 2rem;
+
+  @media (min-width: $mantine-breakpoint-xl) {
+    grid-template-columns: var(--order-columns, 1fr);
+  }
+}
+
+.timetablePane {
+  position: sticky;
+  top: 64px; /* below the nav bar */
+  align-self: start;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+/* Legend swatch for reference (static) classes */
+.stripes {
+  width: 64px;
+  height: 1rem;
+
+  @mixin light {
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0, 0, 0, 0.2) 10px, rgba(0, 0, 0, 0.2) 11px);
+  }
+  @mixin dark {
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.2) 10px, rgba(255, 255, 255, 0.2) 11px);
+  }
+}
+
+/* Small color swatch in the legend */
+.swatch {
+  width: 20px;
+  height: 1rem;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid transparent;
+}

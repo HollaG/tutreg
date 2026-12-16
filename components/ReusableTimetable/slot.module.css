@@ -1,0 +1,113 @@
+/*
+ * Timetable slot (components/ReusableTimetable/TimetableSelectable.tsx).
+ * The slot color comes from --slot-* variables set inline per module color.
+ */
+.wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  height: 95%;
+  transform: scale(0.95);
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  text-align: left;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-sm);
+  transition: opacity 120ms ease, background-color 120ms ease;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    padding: 0 8px;
+  }
+}
+
+.solid {
+  color: var(--mantine-color-white);
+  background-color: var(--slot-filled);
+
+  @mixin hover {
+    background-color: var(--slot-filled-hover);
+  }
+}
+
+.subtle {
+  color: var(--slot-light-color);
+  background-color: var(--slot-light);
+
+  @mixin hover {
+    background-color: var(--slot-light-hover);
+  }
+}
+
+.outline {
+  color: var(--slot-outline);
+  border-color: var(--slot-outline);
+  background-color: transparent;
+
+  @mixin hover {
+    background-color: var(--slot-light);
+  }
+}
+
+.unselected {
+  opacity: 0.7;
+  color: var(--slot-outline);
+  border-color: var(--slot-outline);
+
+  @mixin light {
+    background-color: var(--mantine-color-gray-1);
+  }
+  @mixin dark {
+    background-color: var(--mantine-color-dark-8);
+  }
+
+  @mixin hover {
+    opacity: 1;
+    background-color: var(--slot-light);
+  }
+}
+
+.readonly {
+  cursor: not-allowed;
+}
+
+/* "static" slots: outline look, but clicks go to the striped overlay */
+.static {
+  pointer-events: none;
+  color: var(--mantine-color-text);
+  border-color: var(--mantine-color-default-border);
+  background-color: transparent;
+}
+
+.stripes {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+  cursor: pointer;
+
+  @mixin light {
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0, 0, 0, 0.2) 10px, rgba(0, 0, 0, 0.2) 11px);
+  }
+  @mixin dark {
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.2) 10px, rgba(255, 255, 255, 0.2) 11px);
+  }
+}
+
+.stripesInert {
+  pointer-events: none;
+  cursor: default;
+}

@@ -1,87 +1,65 @@
 import {
-  useDisclosure,
-  Button,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalCloseButton,
-  ModalBody,
-  ModalFooter,
-  Heading,
-  Center,
-  Stack,
-  Box,
-  Image,
   Alert,
-  AlertIcon,
+  Button,
+  Center,
   Container,
-} from "@chakra-ui/react";
-import { useEffect } from "react";
+  Group,
+  Image,
+  Modal,
+  Stack,
+  Title,
+} from "@mantine/core";
 import { useDispatch, useSelector } from "react-redux";
+import { TbAlertCircle } from "react-icons/tb";
 import { miscActions } from "../../store/misc";
 import { RootState } from "../../types/types";
 import LoginButton from "../User/LoginButton";
 
 const LogInModal = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const dispatch = useDispatch();
-  const misc = useSelector((state: RootState) => state.misc);
-  useEffect(() => {
-    if (misc.needsLogIn) onOpen();
-    else onClose();
-  }, [misc.needsLogIn, onClose, onOpen]);
+  const needsLogIn = useSelector((state: RootState) => state.misc.needsLogIn);
 
-  useEffect(() => {
-    if (!isOpen) {
-      dispatch(miscActions.setNeedsLogIn(false));
-    }
-  }, [isOpen]);
   // reset state to false in preparation for next time
   const closeHandler = () => {
-    onClose();
     dispatch(miscActions.setNeedsLogIn(false));
   };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="3xl" blockScrollOnMount={false}
-      autoFocus={false}
-      returnFocusOnClose={false}>
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader>Access denied!</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody>
-          <Stack spacing={5}>
-            <Center>
-              <Image
-                src="/icons/manifest-icon-192.maskable.png"
-                maxW="128px"
-                maxH="128px"
-              />
-            </Center>
-            <Heading fontSize="2xl" textAlign="center">
-              {" "}
-              TutReg{" "}
-            </Heading>
-            <Container>
-              <Alert status="error">
-                <AlertIcon />
-                This action requires you to be logged in!
-              </Alert>
-            </Container>
+    <Modal
+      opened={!!needsLogIn}
+      onClose={closeHandler}
+      size="48rem"
+      title="Access denied!"
+      lockScroll={false}
+      trapFocus={false}
+      returnFocus={false}
+      styles={{ title: { fontWeight: 700, fontSize: "1.25rem" } }}
+    >
+      <Stack gap={20}>
+        <Center>
+          <Image
+            src="/icons/manifest-icon-192.maskable.png"
+            alt="TutReg"
+            maw={128}
+            mah={128}
+          />
+        </Center>
+        <Title order={2} fz="1.5rem" ta="center">
+          TutReg
+        </Title>
+        <Container>
+          <Alert color="red" icon={<TbAlertCircle />}>
+            This action requires you to be logged in!
+          </Alert>
+        </Container>
 
-            <Center>
-              <LoginButton />
-            </Center>
-          </Stack>
-        </ModalBody>
-
-        <ModalFooter>
-          <Button colorScheme="blue" mr={3} onClick={closeHandler}>
-            Close
-          </Button>
-        </ModalFooter>
-      </ModalContent>
+        <Center>
+          <LoginButton />
+        </Center>
+      </Stack>
+      <Group justify="flex-end" mt="md">
+        <Button onClick={closeHandler}>Close</Button>
+      </Group>
     </Modal>
   );
 };

@@ -1,5 +1,5 @@
 import { TelegramUser } from "telegram-login-button";
-import { Data } from "../pages/api/import";
+import { Data } from "./api";
 import { ClassState } from "../store/classesReducer";
 import { MiscState } from "../store/misc";
 import { ModuleWithClassDB } from "./db";

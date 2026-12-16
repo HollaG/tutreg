@@ -1,22 +1,20 @@
-import { HStack, Avatar, Text, ChakraProps } from "@chakra-ui/react";
+import { Group, Text } from "@mantine/core";
 import { TelegramUser } from "telegram-login-button";
-import { formatTimeElapsed } from "../../lib/functions";
 import UserAvatar from "./UserAvatar";
 
-interface Props extends ChakraProps {
+interface Props {
     children?: React.ReactNode | React.ReactNode[];
     user?: TelegramUser;
 }
 
-const UserDisplay: React.FC<Props> = ({ user: user, children }) => {
+const UserDisplay: React.FC<Props> = ({ user, children }) => {
     return (
-        <HStack>
-            {/* <Avatar size={"sm"} src={user.photo_url} name={user.first_name} /> */}
+        <Group gap={8} wrap="nowrap">
             <UserAvatar user={user} />
             <Text>
                 {user?.first_name} {children}
             </Text>
-        </HStack>
+        </Group>
     );
 };
 

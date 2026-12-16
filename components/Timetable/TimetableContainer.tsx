@@ -1,16 +1,4 @@
-import {
-    Box,
-    Button,
-    Center,
-    Container,
-    Flex,
-    Grid,
-    GridItem,
-    Text,
-    useBreakpoint,
-    useBreakpointValue,
-    useColorModeValue,
-} from "@chakra-ui/react";
+import { Button, Container, Group } from "@mantine/core";
 import React from "react";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,24 +61,13 @@ const TimetableContainer: React.FC<{
     };
 
     return (
-        <Container maxW={"1200px"}>
-            <Flex justifyContent="right">
-                <Box>
-                    <Button
-                        colorScheme="red"
-                        onClick={() => deselectAllHandler()}
-                    >
-                        {" "}
-                        Deselect all{" "}
-                    </Button>
-                </Box>
-                <Box ml={2}>
-                    <Button onClick={onClose} colorScheme="blue">
-                        {" "}
-                        Save & close{" "}
-                    </Button>
-                </Box>
-            </Flex>
+        <Container size={1200}>
+            <Group justify="flex-end" gap={8}>
+                <Button color="red" onClick={() => deselectAllHandler()}>
+                    Deselect all
+                </Button>
+                <Button onClick={onClose}>Save & close</Button>
+            </Group>
             <Timetable
                 classesForThis={classesForThis}
                 selectedClasses={selectedClassesMCLT[mclt]}

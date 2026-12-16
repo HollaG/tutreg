@@ -1,82 +1,53 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ActionIcon,
+  Anchor,
   Box,
-  Flex,
-  Avatar,
-  Link,
-  Button,
-  Menu,
-  MenuButton,
-  MenuList,
-  MenuItem,
-  MenuDivider,
-  useDisclosure,
-  useColorModeValue,
-  Stack,
-  useColorMode,
   Center,
-  IconButton,
-  useToast,
   Container,
-  Heading,
-} from "@chakra-ui/react";
-import { ChevronLeftIcon, MoonIcon, SunIcon, TimeIcon } from "@chakra-ui/icons";
+  Flex,
+  Group,
+  Menu,
+  Text,
+  Title,
+  UnstyledButton,
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from "@mantine/core";
+import { TbChevronLeft, TbMoon, TbSun } from "react-icons/tb";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../types/types";
 import { TelegramUser } from "telegram-login-button";
 import { userActions } from "../store/user";
 import LoginButton from "./User/LoginButton";
 
-import Telegram from "../public/Telegram.png";
-import Timer from "./Timer";
-
 import { MdNotificationsActive, MdNotificationsOff } from "react-icons/md";
 import { sendPOST } from "../lib/fetcher";
 import { miscActions } from "../store/misc";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { usePathname, useRouter } from "next/navigation";
 import UserAvatar from "./User/UserAvatar";
-import useKeyPress from "../hooks/useKeyPress";
 import Mousetrap from "mousetrap";
-import { StringifyOptions } from "querystring";
 import { classesActions } from "../store/classesReducer";
-import { SUCCESS_TOAST_OPTIONS } from "../lib/toasts.utils";
-const NavLink = ({ children }: { children: ReactNode }) => (
-  <Link
-    px={2}
-    py={1}
-    rounded={"md"}
-    _hover={{
-      textDecoration: "none",
-      bg: useColorModeValue("gray.200", "gray.700"),
-    }}
-    href={"#"}
-  >
-    {children}
-  </Link>
-);
+import { SUCCESS_TOAST_OPTIONS, useToast } from "../lib/toasts.utils";
+import { lightDark } from "../lib/colors";
 
-type Shortcut = string | string[];
 export type Keybind = {
   key: string;
   description: string;
 };
-const shortcuts = [
-  {
-    key: "x",
-    description: "Toggle night mode",
-  },
-  {
-    key: "r",
-    description: "Go to rank page",
-  },
-  { key: "c", description: "Go to swap classes page" },
-  { key: "e", description: "Go to extension page" },
-  { key: "s", description: "Go to settings page" },
-  { key: "n", description: "Toggle notifications" },
-];
+
 export default function Nav() {
-  const { colorMode, toggleColorMode } = useColorMode();
+  const { setColorScheme } = useMantineColorScheme();
+  const computedColorScheme = useComputedColorScheme("light", {
+    getInitialValueInEffect: true,
+  });
+  const toggleColorMode = () =>
+    setColorScheme(computedColorScheme === "dark" ? "light" : "dark");
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const toast = useToast();
 
   // I appreciate NUSMods for giving the code for this section.
   // Code located in: src/views/components/KeyboardShortcuts.tsx
@@ -107,14 +78,6 @@ export default function Nav() {
     };
   });
 
-  // const xPressed = useKeyPress("x");
-  // useEffect(() => {
-  //     if (xPressed) toggleColorMode();
-  // }, [xPressed, toggleColorMode]);
-
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const router = useRouter();
-  const toast = useToast();
   // Handle user
   const userState = useSelector((state: RootState) => state.user);
   const miscState = useSelector((state: RootState) => state.misc);
@@ -133,7 +96,6 @@ export default function Nav() {
   // load user's notification settings
   useEffect(() => {
     if (user) {
-      // load user's notification settings
       sendPOST("/api/users/getNotificationSettings", {
         id: user.id,
       }).then((res) => {
@@ -151,7 +113,6 @@ export default function Nav() {
         dispatch(miscActions.updateNotificationStatus(res.data));
         toast({
           title: `Notifications ${res.data ? "enabled" : "disabled"}`,
-
           ...SUCCESS_TOAST_OPTIONS,
         });
       });
@@ -163,12 +124,9 @@ export default function Nav() {
   };
 
   // reset the user's selections if they are visiting for the first time since a new academic year
-  const misc = useSelector((state: RootState) => state.misc);
+  const misc = miscState;
   useEffect(() => {
-    if (
-      misc.notifications &&
-      misc.notifications.changedTo2023S1 === false
-    ) {
+    if (misc.notifications && misc.notifications.changedTo2023S1 === false) {
       dispatch(miscActions.setAcadYearNotificationDismissed());
       dispatch(classesActions.removeAll());
     }
@@ -176,121 +134,80 @@ export default function Nav() {
 
   return (
     <Box
-      bg={useColorModeValue("blue.50", "gray.900")}
+      bg={lightDark("blue.0", "dark.8")}
       w="100%"
-      boxShadow="rgba(0, 0, 0, 0.1) 0px 4px 13px -3px"
+      style={{ boxShadow: "rgba(0, 0, 0, 0.1) 0px 4px 13px -3px" }}
     >
-      <Container maxW="container.lg">
-        <Flex
-          h={16}
-          alignItems={"center"}
-          justifyContent={"space-between"}
-        >
-          <Flex
-            alignItems="center"
-            justifyContent={"space-between"}
-            width="54px"
-          >
-            <Center>
-              <IconButton
-                visibility={
-                  router.pathname === "/"
-                    ? "hidden"
-                    : "visible"
-                }
-                onClick={goBack}
-                variant="ghost"
-                // w={4}
-                // h={4}
-                p={0}
-                minW={8}
-                icon={<ChevronLeftIcon p={0} />}
-                aria-label="Go back"
-              />
-            </Center>
-            <NextLink passHref href={"/"}>
-              {/* <Link>ModRank 🔢</Link> */}
-              <Link>
-                <Heading fontSize="lg" lineHeight={"40px"}>
-                  TutReg
-                </Heading>
-              </Link>
-            </NextLink>
-          </Flex>
+      <Container size="lg">
+        <Flex h={64} align="center" justify="space-between">
+          <Group gap={4} wrap="nowrap">
+            <ActionIcon
+              style={{ visibility: pathname === "/" ? "hidden" : "visible" }}
+              onClick={goBack}
+              variant="subtle"
+              color="gray"
+              size="lg"
+              aria-label="Go back"
+            >
+              <TbChevronLeft />
+            </ActionIcon>
+            <Anchor component={NextLink} href="/" underline="never" c="inherit">
+              <Title order={1} fz="lg" lh="40px">
+                TutReg
+              </Title>
+            </Anchor>
+          </Group>
 
-          <Flex alignItems={"center"}>
-            <Stack direction={"row"} spacing={{ base: 0, md: 2 }}>
-              {/* <Timer /> */}
-              <Button onClick={toggleColorMode} variant="ghost">
-                {colorMode === "light" ? (
-                  <MoonIcon />
+          <Group gap={8} wrap="nowrap">
+            <ActionIcon
+              onClick={toggleColorMode}
+              variant="subtle"
+              color="gray"
+              size="lg"
+              aria-label="Toggle color scheme"
+            >
+              {/* Both icons are rendered; CSS hides the inactive one, so SSR and client markup match */}
+              <Box component={TbMoon} darkHidden />
+              <Box component={TbSun} lightHidden />
+            </ActionIcon>
+
+            {user && (
+              <ActionIcon
+                onClick={toggleNotification}
+                variant="subtle"
+                color="gray"
+                size="lg"
+                aria-label="Toggle notifications"
+              >
+                {miscState.notify ? (
+                  <MdNotificationsActive />
                 ) : (
-                  <SunIcon />
+                  <MdNotificationsOff />
                 )}
-              </Button>
-
-              {user && (
-                <Button
-                  onClick={toggleNotification}
-                  variant="ghost"
-                >
-                  {miscState.notify ? (
-                    <MdNotificationsActive />
-                  ) : (
-                    <MdNotificationsOff />
-                  )}
-                </Button>
-              )}
-              {!user && !misc.needsLogIn ? <LoginButton /> : null}
-              {user ? <Menu isLazy>
-                <MenuButton
-                  as={Button}
-                  rounded={"full"}
-                  // variant={"link"}
-                  cursor={"pointer"}
-                  minW={0}
-                  variant="ghost"
-                >
-                  {/* <Avatar
-                                        size={"sm"}
-                                        src={
-                                            user
-                                                // ? user.photo_url
-                                                ? undefined
-                                                : "/Telegram.svg"
-                                        }
-                                        name={user?.first_name}
-                                    /> */}
-                  <UserAvatar user={user} />
-                </MenuButton>
-                <MenuList alignItems={"center"}>
-
-                  <br />
-                  <Center>
-                    <UserAvatar
-                      user={user}
-                      size="2xl"
-                    />
+              </ActionIcon>
+            )}
+            {!user && !misc.needsLogIn ? <LoginButton /> : null}
+            {user ? (
+              <Menu position="bottom-end" width={220}>
+                <Menu.Target>
+                  <UnstyledButton aria-label="Account menu">
+                    <UserAvatar user={user} />
+                  </UnstyledButton>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Center py={12}>
+                    <UserAvatar user={user} size="xl" />
                   </Center>
-                  <br />
-                  <Center>
-                    <p>{user.first_name}</p>
-                  </Center>
-                  <Center>
-                    <p>@{user.username}</p>
-                  </Center>
-                  <br />
-                  <MenuDivider />
-                  <MenuItem
-                    onClick={() => logoutHandler()}
-                  >
-                    Logout
-                  </MenuItem>
-
-                </MenuList>
-              </Menu> : null}
-            </Stack>
-          </Flex>
+                  <Text ta="center">{user.first_name}</Text>
+                  <Text ta="center" c="dimmed" fz="sm" pb={8}>
+                    @{user.username}
+                  </Text>
+                  <Menu.Divider />
+                  <Menu.Item onClick={() => logoutHandler()}>Logout</Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            ) : null}
+          </Group>
         </Flex>
       </Container>
     </Box>

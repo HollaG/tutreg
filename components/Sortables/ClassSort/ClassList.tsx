@@ -1,5 +1,5 @@
-import { DeleteIcon, DragHandleIcon } from "@chakra-ui/icons";
-import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
+import { ActionIcon, Box, Flex, Text } from "@mantine/core";
+import { TbGripVertical, TbTrash } from "react-icons/tb";
 import { useCallback, useEffect } from "react";
 import { arrayMove, arrayRemove, List } from "react-movable";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,7 +10,7 @@ import {
 import { classesActions } from "../../../store/classesReducer";
 import { ClassOverview, RootState } from "../../../types/types";
 import Entry from "../Entry";
-import { FullInfo } from "../../../pages/swap/create";
+import { FullInfo } from "../../../types/swap";
 import { miscActions } from "../../../store/misc";
 
 const ClassList: React.FC<{
@@ -50,9 +50,6 @@ const ClassList: React.FC<{
     }
   };
 
-  const dragColor = useColorModeValue("gray.200", "gray.400");
-  const deleteColor = useColorModeValue("red.300", "red.500");
-
   const deleteHandler = (moduleData: ClassOverview) => {
     dispatch(
       classesActions.removeSelectedClass({
@@ -61,8 +58,6 @@ const ClassList: React.FC<{
       })
     );
   };
-
-  const deleteIconColor = useColorModeValue("red.500", "red.500");
 
   // const currentlyHoveredClass = useSelector((state: RootState) => state.misc.currentlyHoveredClassInTimetable);
   // function isHoveredInTimetable(class_: FullInfo) {
@@ -89,7 +84,7 @@ const ClassList: React.FC<{
         isSelected,
         isOutOfBounds,
       }) => (
-        <Box {...props} key={index} borderRadius="md"
+        <Box {...props} key={index} bdrs="md"
           // KNOWN ISSUE: spamming mouseclicks cause issues with react-movable.
           onMouseDown={() => dispatch(miscActions.setCurrentlyHoveredClassInMain(moduleData))}
           onMouseUp={() => dispatch(miscActions.setCurrentlyHoveredClassInMain(null))}
@@ -112,21 +107,19 @@ const ClassList: React.FC<{
               isOutOfBounds,
             }}
           >
-            <Flex alignItems="center">
+            <Flex align="center">
               <Flex
-                flex={1}
                 data-movable-handle
-                cursor={isDragged ? "grabbing" : "grab"}
-                alignItems="center"
+                align="center"
+                style={{ flex: 1, cursor: isDragged ? "grabbing" : "grab" }}
               >
-                <DragHandleIcon tabIndex={-1} />
+                <TbGripVertical tabIndex={-1} />
                 <Box
-                  flex={1}
-                  mx={3}
+                  mx={12}
                   data-movable-handle
-                  cursor={isDragged ? "grabbing" : "grab"}
+                  style={{ flex: 1, cursor: isDragged ? "grabbing" : "grab" }}
                 >
-                  <Text fontWeight={"semibold"}>
+                  <Text fw={600}>
                     {/* {getAlphabet(index || 0)}.{" "} */}
                     {/* {(index || 0) + 1}.{" "} */}
                     {encodeLessonTypeToShorthand(
@@ -149,15 +142,17 @@ const ClassList: React.FC<{
                   )}
                 </Box>
               </Flex>
-              <DeleteIcon
-                cursor="pointer"
+              <ActionIcon
+                variant="subtle"
+                color="red"
+                aria-label="Remove class"
                 onClick={(e) => {
                   e.stopPropagation();
                   deleteHandler(moduleData);
                 }}
-                color={deleteIconColor}
-                focusable
-              />
+              >
+                <TbTrash />
+              </ActionIcon>
             </Flex>
           </Entry>
         </Box>

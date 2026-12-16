@@ -4,6 +4,7 @@
 // Output:
 
 import { ClassDB } from "../types/db";
+import type { GroupedByClassNo } from "../types/api";
 import { Option } from "../types/types";
 import {
   LessonType,
@@ -458,23 +459,24 @@ export const convertDayToAbbrev = (day: string) => {
   return day.slice(0, 3);
 };
 
+// Mantine palette names (Mantine has no "purple"; "grape" is the equivalent)
 const COLOR_INDEX_WITH_SHADE = [
-  "red.500",
-  "cyan.500",
-  "yellow.500",
-  "purple.500",
-  "green.500",
-  "teal.500",
-  "orange.500",
-  "blue.500",
-  "pink.500",
+  "red.5",
+  "cyan.5",
+  "yellow.5",
+  "grape.5",
+  "green.5",
+  "teal.5",
+  "orange.5",
+  "blue.5",
+  "pink.5",
 ];
 
 const COLOR_INDEX = [
   "red",
   "cyan",
   "yellow",
-  "purple",
+  "grape",
   "green",
   "teal",
   "orange",
@@ -514,4 +516,31 @@ export const getModuleColor = (
   const index = colorMap.indexOf(moduleCodeLessonType);
   const color = COLOR_INDEX[index % COLOR_INDEX.length];
   return color;
+};
+
+/**
+ * Converts the result of the API call into an array to be
+ * displayed in the timetable, with each element being an objecty
+ * representing the class, containing an array of the possible classes
+ * per moduleCode/LessonType/ClassNo.
+ *
+ * (Some classNos might have more than 1 class / lesson)
+ *
+ * @param param0
+ * @returns
+ */
+export const convertToTimetableList = (data: GroupedByClassNo) => {
+  return Object.keys(data)
+    .filter((classNo) => data[classNo].length !== 0)
+    .map((classNo) => {
+      const classes = data[classNo];
+      return {
+        classNo,
+        moduleCode: classes[0].moduleCode,
+        lessonType: classes[0].lessonType,
+        moduleName: classes[0].moduleName,
+        size: classes[0].size,
+        classes,
+      };
+    });
 };

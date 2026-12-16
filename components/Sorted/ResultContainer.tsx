@@ -1,24 +1,6 @@
-import { DragHandleIcon, LockIcon, UnlockIcon } from "@chakra-ui/icons";
-import {
-  Alert,
-  AlertIcon,
-  Box,
-  Button,
-  Center,
-  Container,
-  Flex,
-  Heading,
-  Icon,
-  Input,
-  InputGroup,
-  InputLeftAddon,
-  InputRightElement,
-  Stack,
-  Text,
-  Tooltip,
-  useClipboard,
-} from "@chakra-ui/react";
-import { Select } from "chakra-react-select";
+import { ActionIcon, Alert, Box, Flex, Select, Stack, Text, Tooltip } from "@mantine/core";
+import { TbAlertTriangle, TbGripVertical, TbLock, TbLockOpen } from "react-icons/tb";
+import ColorDot from "../Indicators/ColorDot";
 import { useEffect, useMemo, useState } from "react";
 import { arrayMove, List } from "react-movable";
 import { useSelector } from "react-redux";
@@ -32,7 +14,6 @@ import {
 import { classesActions } from "../../store/classesReducer";
 import { LessonTypeAbbrevMap } from "../../types/modules";
 import { ClassOverview, Option, RootState } from "../../types/types";
-import Card from "../Card/Card";
 import Entry from "../Sortables/Entry";
 
 const options = [
@@ -187,31 +168,39 @@ const ResultContainer: React.FC<{
   }, [holderArray]);
 
   return (
-    <Stack spacing={3}>
-      <Flex alignItems="center">
-        <Box flex={1}>
+    <Stack gap={12}>
+      <Flex align="center" gap={8}>
+        <Box style={{ flex: 1 }}>
           <Select
             size="sm"
-            options={options}
-            value={value}
-            onChange={(opt: any) => {
+            data={options}
+            value={value.value}
+            allowDeselect={false}
+            onChange={(newValue) => {
+              const opt = options.find((o) => o.value === newValue);
+              if (!opt) return;
               setValue(opt);
               setDecouple(false);
             }}
           />
         </Box>
 
-        <Box>
-          <Tooltip
-            hasArrow
-            label="When unlocked, you can make changes to your final class priority, if you don't like how the system calculated the ranking. NOTE: new classes added will not be reflected in the ranking when unlocked."
-            textAlign="center"
+        <Tooltip
+          withArrow
+          multiline
+          w={300}
+          ta="center"
+          label="When unlocked, you can make changes to your final class priority, if you don't like how the system calculated the ranking. NOTE: new classes added will not be reflected in the ranking when unlocked."
+        >
+          <ActionIcon
+            size="lg"
+            variant="default"
+            onClick={() => toggleDecouple()}
+            aria-label={decouple ? "Lock ranking" : "Unlock ranking"}
           >
-            <Button size="sm" onClick={() => toggleDecouple()}>
-              {decouple ? <UnlockIcon /> : <LockIcon />}
-            </Button>
-          </Tooltip>
-        </Box>
+            {decouple ? <TbLockOpen /> : <TbLock />}
+          </ActionIcon>
+        </Tooltip>
       </Flex>
       <List
         values={holderArray}
@@ -219,7 +208,7 @@ const ResultContainer: React.FC<{
         renderList={({ children, props, isDragged }) => (
           <Box
             {...props}
-            cursor={isDragged ? "grabbing" : "inherit"}
+            style={{ cursor: isDragged ? "grabbing" : "inherit" }}
             className={isDragged ? "drag" : "static"}
           >
             {children}
@@ -236,8 +225,8 @@ const ResultContainer: React.FC<{
           <Box
             {...props}
             key={index}
-            borderRadius="md"
-            pointerEvents={decouple ? undefined : "none"}
+            bdrs="md"
+            style={{ ...props.style, pointerEvents: decouple ? undefined : "none" }}
           >
             <Entry
               key={index}
@@ -247,82 +236,48 @@ const ResultContainer: React.FC<{
                 isOutOfBounds,
               }}
             >
-              <Flex alignItems="center">
+              <Flex align="center">
                 <Flex
-                  alignItems={"center"}
-                  flex={1}
+                  align="center"
                   data-movable-handle
-                  cursor={isDragged ? "grabbing" : "grab"}
+                  style={{ flex: 1, cursor: isDragged ? "grabbing" : "grab" }}
                 >
-                  {decouple && (
-                    <DragHandleIcon tabIndex={-1} />
-                  )}
-                  <Box flex={1} mx={3}>
-                    <Text
-                      fontWeight={"semibold"}
-                      display="flex"
-                      alignItems={"center"}
-                    >
-                      <Icon
-                        viewBox="0 0 200 200"
+                  {decouple && <TbGripVertical tabIndex={-1} />}
+                  <Box mx={12} style={{ flex: 1 }}>
+                    <Text fw={600} display="flex" style={{ alignItems: "center" }}>
+                      <ColorDot
                         color={getModuleColorWithShade(
                           colorMap,
                           `${value.moduleCode}: ${value.lessonType}`
                         )}
-                        mr={2}
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
-                        />
-                      </Icon>
-                      {(index || 0) + 1}.{" "}
-                      {value.moduleCode}{" "}
+                      />
+                      {(index || 0) + 1}. {value.moduleCode}{" "}
                       {encodeLessonTypeToShorthand(
-                        (value.lessonType as keyof LessonTypeAbbrevMap) ||
-                        ""
+                        (value.lessonType as keyof LessonTypeAbbrevMap) || ""
                       )}{" "}
                       [{value.classNo}]
                     </Text>
                     {showAdditionalDetails && (
                       <>
                         <Text>{value.moduleName}</Text>
-                        <Text>
-                          {value.classes[0].size}{" "}
-                          vacancies
-                        </Text>
-                        <Text mb={2}>
-                          {" "}
+                        <Text>{value.classes[0].size} vacancies</Text>
+                        <Text mb={8}>
                           Weeks{" "}
                           {combineNumbers(
                             value.classes[0].weeks
                               .toString()
-                              .replace(
-                                /\[|\]/g,
-                                ""
-                              )
+                              .replace(/\[|\]/g, "")
                               .split(",")
                           )}
                         </Text>
-                        {(value?.classes || []).map(
-                          (classSel, index) => (
-                            <Box key={index}>
-                              <Text>
-                                {classSel.day}{" "}
-                                {
-                                  classSel.startTime
-                                }
-                                -
-                                {
-                                  classSel.endTime
-                                }{" "}
-                                (
-                                {classSel.venue}
-                                )
-                              </Text>
-                            </Box>
-                          )
-                        )}
+                        {(value?.classes || []).map((classSel, index) => (
+                          <Box key={index}>
+                            <Text>
+                              {classSel.day} {classSel.startTime}-{classSel.endTime} (
+                              {classSel.venue})
+                            </Text>
+                          </Box>
+                        ))}
                       </>
                     )}
                   </Box>
@@ -332,15 +287,13 @@ const ResultContainer: React.FC<{
           </Box>
         )}
       />
-      {decouple && <Alert status="warning">
-        <AlertIcon />
-        Decouple mode active. Displayed timetable will not be accurate.
-      </Alert>}
+      {decouple && (
+        <Alert color="orange" icon={<TbAlertTriangle />}>
+          Decouple mode active. Displayed timetable will not be accurate.
+        </Alert>
+      )}
     </Stack>
   );
 };
 
 export default ResultContainer;
-function dispatch(arg0: any) {
-  throw new Error("Function not implemented.");
-}

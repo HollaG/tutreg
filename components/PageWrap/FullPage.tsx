@@ -1,14 +1,9 @@
-import { Box, Container } from "@chakra-ui/react"
+import { Box } from "@mantine/core";
 
 export const FullPage: React.FC<React.PropsWithChildren> = ({ children }) => {
-  return <Box
-    px="6rem"
-    pt={6}
-    pb="48px"
-    height={"calc(100% - 64px)"}
-    flexGrow={1}
-    overflow="none"
-  >
-    {children}
-  </Box>
-}
+  return (
+    <Box px="6rem" pt={24} pb={48} h="calc(100% - 64px)" style={{ flexGrow: 1 }}>
+      {children}
+    </Box>
+  );
+};
