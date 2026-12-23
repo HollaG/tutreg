@@ -52,13 +52,15 @@ export async function POST(req: Request) {
     } else {
       await executeQuery({
         query: `INSERT INTO users SET ?`,
-        values: [{ ...user, can_notify: true }],
+        // Telegram omits unset surnames, but MySQL requires a value.
+        values: [{ last_name: "", ...user, can_notify: true }],
       });
     }
 
     return NextResponse.json<LoginResponse>({ success: true, data: user });
   } catch (e) {
-    console.log(e);
+    // MySQL errors include the full query and signed login data.
+    console.error("Telegram login failed", e instanceof Error && "code" in e ? e.code : "unknown");
     return NextResponse.json<LoginResponse>(
       { success: false, error: "Internal server error" },
       { status: 500 }
