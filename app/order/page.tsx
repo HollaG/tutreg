@@ -544,14 +544,27 @@ const Order = () => {
 
   const classesInfo = useSelector((state: RootState) => state.classesInfo);
 
+  // Whether later steps have the data they need. Set in the effect below rather than
+  // derived during render, as the store is loaded from localStorage and would
+  // otherwise not match the server-rendered HTML.
+  const [hasCourses, setHasCourses] = useState(false);
+  const [hasClasses, setHasClasses] = useState(false);
+
   useEffect(() => {
     if (!classesInfo) return;
+    const anyCourses = classesInfo.moduleOrder.length > 0;
+    const anyClasses = Object.values(classesInfo.selectedClasses).some(
+      (classes) => classes.length > 0,
+    );
+    setHasCourses(anyCourses);
+    setHasClasses(anyClasses);
+
     // check if step 1 is done (at least 1 module selected)
 
     // check if step 2 and 3 is done (at least 1 class selected )
-    if (Object.keys(classesInfo.selectedClasses).length) {
+    if (anyClasses) {
       setActiveStep(3);
-    } else if (classesInfo.moduleOrder.length) {
+    } else if (anyCourses) {
       setActiveStep(1);
     } else {
       setActiveStep(0);
@@ -956,17 +969,25 @@ const Order = () => {
                     <Flex alignItems={"center"} justifyContent="space-between">
                       <Box>
                         <StepTitle>{steps[1].title}</StepTitle>
-                        <StepDescription>
-                          {steps[1].description}
-                        </StepDescription>
+                        {hasCourses && (
+                          <StepDescription>
+                            {steps[1].description}
+                          </StepDescription>
+                        )}
                       </Box>
-                      {DetailsButton}
+                      {hasCourses && DetailsButton}
                     </Flex>
-                    <Stack p={1}>
-                      <ClassSortContainer
-                        showAdditionalDetails={showAdditionalDetails}
-                      />
-                    </Stack>
+                    {hasCourses ? (
+                      <Stack p={1}>
+                        <ClassSortContainer
+                          showAdditionalDetails={showAdditionalDetails}
+                        />
+                      </Stack>
+                    ) : (
+                      <Text mt={2} fontSize="sm" fontStyle="italic">
+                        Add a course first to choose its classes.
+                      </Text>
+                    )}
                   </Box>
 
                   <StepSeparator />
@@ -986,18 +1007,26 @@ const Order = () => {
                     <Flex alignItems={"center"} justifyContent="space-between">
                       <Box>
                         <StepTitle>{steps[2].title}</StepTitle>
-                        <StepDescription>
-                          {steps[2].description}
-                        </StepDescription>
+                        {hasClasses && (
+                          <StepDescription>
+                            {steps[2].description}
+                          </StepDescription>
+                        )}
                       </Box>
-                      {DetailsButton}
+                      {hasClasses && DetailsButton}
                     </Flex>
-                    <Stack p={1}>
-                      <ResultContainer
-                        showAdditionalDetails={showAdditionalDetails}
-                        setShareLink={setShareLink}
-                      />
-                    </Stack>
+                    {hasClasses ? (
+                      <Stack p={1}>
+                        <ResultContainer
+                          showAdditionalDetails={showAdditionalDetails}
+                          setShareLink={setShareLink}
+                        />
+                      </Stack>
+                    ) : (
+                      <Text mt={2} fontSize="sm" fontStyle="italic">
+                        Select at least one class to see your ranking.
+                      </Text>
+                    )}
                   </Box>
 
                   <StepSeparator />
@@ -1017,107 +1046,116 @@ const Order = () => {
                     <Flex alignItems={"center"} justifyContent="space-between">
                       <Box>
                         <StepTitle>{steps[3].title}</StepTitle>
-                        <StepDescription>
-                          {steps[3].description}
-                        </StepDescription>
+                        {hasClasses && (
+                          <StepDescription>
+                            {steps[3].description}
+                          </StepDescription>
+                        )}
                       </Box>
                       {/* {DetailsButton} */}
                     </Flex>
+                    {!hasClasses && (
+                      <Text mt={2} fontSize="sm" fontStyle="italic">
+                        Select at least one class to get your export link.
+                      </Text>
+                    )}
                   </Box>
 
                   <StepSeparator />
                 </Step>
               </Box>
             </Stepper>
-            <Stack p={1}>
-              <Box>
-                <Flex
-                  fontWeight="semibold"
-                  mb={2}
-                  ml={2}
-                  display="flex"
-                  flexWrap={"wrap"}
-                >
-                  {" "}
-                  Export link
-                  <Popover>
-                    <PopoverTrigger>
-                      <Text
-                        as={Box}
-                        ml={2}
-                        fontWeight="normal"
-                        borderBottom={"2px dotted"}
-                        // borderBottomColor={useColorModeValue(
-                        //     "black",
-                        //     "white"
-                        // )}
-                        cursor="help"
-                      >
-                        to Tutreg Companion Extension
-                      </Text>
-                    </PopoverTrigger>
-                    <PopoverContent>
-                      <PopoverArrow />
-                      <PopoverCloseButton />
+            {hasClasses && (
+              <Stack p={1}>
+                <Box>
+                  <Flex
+                    fontWeight="semibold"
+                    mb={2}
+                    ml={2}
+                    display="flex"
+                    flexWrap={"wrap"}
+                  >
+                    {" "}
+                    Export link
+                    <Popover>
+                      <PopoverTrigger>
+                        <Text
+                          as={Box}
+                          ml={2}
+                          fontWeight="normal"
+                          borderBottom={"2px dotted"}
+                          // borderBottomColor={useColorModeValue(
+                          //     "black",
+                          //     "white"
+                          // )}
+                          cursor="help"
+                        >
+                          to Tutreg Companion Extension
+                        </Text>
+                      </PopoverTrigger>
+                      <PopoverContent>
+                        <PopoverArrow />
+                        <PopoverCloseButton />
 
-                      <PopoverBody fontWeight={"normal"}>
-                        The Tutreg Companion Extension helps you import the
-                        ranking of classes you just made above into EduRec with
-                        just two button presses.
-                      </PopoverBody>
-                      <PopoverFooter
-                        display="flex"
-                        justifyContent={"right"}
-                        w="100%"
-                        alignItems={"center"}
-                      >
-                        <Box>
-                          <Link
-                            // as={NextLink}
-                            isExternal
-                            href="https://chrome.google.com/webstore/detail/tutreg-companion-extensio/alklihigfndbjjihbglpfpadlmkcgdja"
-                            // open in new window
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Button size="xs" mr={2} colorScheme="orange">
-                              Get extension{" "}
-                            </Button>
-                          </Link>
-                        </Box>
-                        <Box>
-                          <Link as={NextLink} href="/extension">
-                            <Button size="xs" colorScheme={"blue"}>
-                              Learn more
-                            </Button>
-                          </Link>
-                        </Box>
-                      </PopoverFooter>
-                    </PopoverContent>
-                  </Popover>
-                </Flex>
-                <InputGroup>
-                  {/* <InputLeftAddon>Export link</InputLeftAddon> */}
+                        <PopoverBody fontWeight={"normal"}>
+                          The Tutreg Companion Extension helps you import the
+                          ranking of classes you just made above into EduRec with
+                          just two button presses.
+                        </PopoverBody>
+                        <PopoverFooter
+                          display="flex"
+                          justifyContent={"right"}
+                          w="100%"
+                          alignItems={"center"}
+                        >
+                          <Box>
+                            <Link
+                              // as={NextLink}
+                              isExternal
+                              href="https://chrome.google.com/webstore/detail/tutreg-companion-extensio/alklihigfndbjjihbglpfpadlmkcgdja"
+                              // open in new window
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Button size="xs" mr={2} colorScheme="orange">
+                                Get extension{" "}
+                              </Button>
+                            </Link>
+                          </Box>
+                          <Box>
+                            <Link as={NextLink} href="/extension">
+                              <Button size="xs" colorScheme={"blue"}>
+                                Learn more
+                              </Button>
+                            </Link>
+                          </Box>
+                        </PopoverFooter>
+                      </PopoverContent>
+                    </Popover>
+                  </Flex>
+                  <InputGroup>
+                    {/* <InputLeftAddon>Export link</InputLeftAddon> */}
 
-                  <InputLeftElement>
-                    <CopyIcon />
-                  </InputLeftElement>
-                  <Input readOnly value={shareLink} onClick={clickedCopy} />
-                  <InputRightElement width="4.5rem">
-                    <Button
-                      h="1.75rem"
-                      size="sm"
-                      onClick={clickedCopy}
-                      w="70px"
-                      colorScheme={hasCopied ? "green" : "gray"}
-                      mr={2}
-                    >
-                      {hasCopied ? "Copied!" : "Copy"}
-                    </Button>
-                  </InputRightElement>
-                </InputGroup>
-              </Box>
-            </Stack>
+                    <InputLeftElement>
+                      <CopyIcon />
+                    </InputLeftElement>
+                    <Input readOnly value={shareLink} onClick={clickedCopy} />
+                    <InputRightElement width="4.5rem">
+                      <Button
+                        h="1.75rem"
+                        size="sm"
+                        onClick={clickedCopy}
+                        w="70px"
+                        colorScheme={hasCopied ? "green" : "gray"}
+                        mr={2}
+                      >
+                        {hasCopied ? "Copied!" : "Copy"}
+                      </Button>
+                    </InputRightElement>
+                  </InputGroup>
+                </Box>
+              </Stack>
+            )}
 
             {showShortcuts && (
               <Text
