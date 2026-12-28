@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { canBeBidFor } from "../lib/functions";
-import { Data } from "../pages/api/import";
+import { Data } from "../types/api";
 import { ModuleCodeLessonType, ClassOverview } from "../types/types";
 
 const loadState = () => {

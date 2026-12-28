@@ -15,7 +15,6 @@ import {
 import { useEffect, useState } from "react";
 import { arrayMove, arrayRemove, List } from "react-movable";
 import { useDispatch, useSelector } from "react-redux";
-import { ReactSortable } from "react-sortablejs";
 import {
   getModuleColorWithShade,
   getVacanciesForAllLessons,

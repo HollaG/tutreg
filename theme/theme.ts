@@ -3,16 +3,12 @@ import {
   defineStyleConfig,
   extendTheme,
   withDefaultColorScheme,
-  type ThemeConfig,
 } from "@chakra-ui/react";
 import { components } from "react-select";
 import { Button } from "./components/button";
+import config from "./config";
 
-// 2. Add your color mode config
-const config: ThemeConfig = {
-  initialColorMode: "system",
-  useSystemColorMode: true,
-};
+// 2. Color mode config lives in ./config
 
 // 3. extend the theme
 const theme = extendTheme({

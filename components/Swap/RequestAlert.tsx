@@ -13,8 +13,7 @@ import {
   FormControl,
   Text,
 } from "@chakra-ui/react";
-import swap from "../../pages/swap";
-import { FullInfo } from "../../pages/swap/create";
+import { FullInfo } from "../../types/swap";
 import { ClassSwapRequest } from "../../types/types";
 import { useState } from "react";
 
@@ -30,7 +29,7 @@ const RequestAlert = ({
   swap: ClassSwapRequest | null;
   onClose: () => void;
   isOpen: boolean;
-  cancelRef: React.RefObject<HTMLButtonElement>;
+  cancelRef: React.RefObject<HTMLButtonElement | null>;
   onConfirm: (comments: string) => void;
 }) => {
   const [comments, setComments] = useState<string>("");

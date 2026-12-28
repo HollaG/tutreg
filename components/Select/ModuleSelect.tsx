@@ -5,7 +5,7 @@ import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { sendPOST } from "../../lib/fetcher";
 import { ERROR_TOAST_OPTIONS } from "../../lib/toasts.utils";
-import { ModulesResponseData } from "../../pages/api/modules";
+import { ModulesResponseData } from "../../types/api";
 import { ModuleCondensed } from "../../types/modules";
 
 import { RootState, Option } from "../../types/types";

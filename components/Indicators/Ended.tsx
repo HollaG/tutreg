@@ -9,7 +9,7 @@ import {
 } from "@chakra-ui/react";
 import { RefObject } from "react";
 
-const Ended: React.FC<{ scrollTo: RefObject<HTMLDivElement> }> = ({
+const Ended: React.FC<{ scrollTo: RefObject<HTMLDivElement | null> }> = ({
     scrollTo,
 }) => {
     return (

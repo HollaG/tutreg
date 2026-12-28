@@ -10,7 +10,7 @@ import {
 import { classesActions } from "../../../store/classesReducer";
 import { ClassOverview, RootState } from "../../../types/types";
 import Entry from "../Entry";
-import { FullInfo } from "../../../pages/swap/create";
+import { FullInfo } from "../../../types/swap";
 import { miscActions } from "../../../store/misc";
 
 const ClassList: React.FC<{

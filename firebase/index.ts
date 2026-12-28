@@ -6,7 +6,7 @@ import {
     createUserWithEmailAndPassword,
 } from "firebase/auth";
 import { collection, doc, getFirestore, setDoc } from "firebase/firestore";
-import { FullInfo } from "../pages/swap/create";
+import { FullInfo } from "../types/swap";
 
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -76,3 +76,6 @@ export const signIn = async () => {
 
 export const COLLECTION_NAME =
     process.env.NEXT_PUBLIC_COLLECTION_NAME || "requests";
+
+export const REQUEST_INDEX_COLLECTION_NAME =
+    process.env.NEXT_PUBLIC_REQUEST_INDEX_COLLECTION_NAME || "requestIndex";
