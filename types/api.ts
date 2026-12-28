@@ -80,3 +80,10 @@ export type LoginResponse = {
   data?: TelegramUser;
   error?: string;
 };
+
+// /api/rankings
+export type RankingResponse = {
+  success: boolean;
+  error?: string;
+  data?: { saved: boolean };
+};

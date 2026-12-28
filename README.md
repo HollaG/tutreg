@@ -39,7 +39,8 @@ I welcome any and all contributions. Put a PR in and I'll take a look at it.
 1. Click [here](https://drive.google.com/file/d/17dpXUMhedSnU1TUkOFiYW5hxBnUY4Cv5/view?usp=sharing) to download the MySQL table structure.
 2. Create a database called "modreg" (without quotes).
 3. Import the table structure into that database.
-4. Create a MySQL user with corresponding password and take note of it.
+4. Run `db/ranking_submission.sql` against that database.
+5. Create a MySQL user with corresponding password and take note of it.
 
 #### Firebase setup
 1. Firebase is only needed if you want to test the login system. Not necessary to work on the main site, just leave the .env entries blank.
@@ -67,6 +68,9 @@ NEXT_PUBLIC_REQUEST_INDEX_COLLECTION_NAME = "requestIndex_dev"
 NEXT_PUBLIC_SYNC_COLLECTION_NAME = "userStorage_dev"
 ```
 
+
+#### Ranking collection
+Rankings copied from `/order` are saved between the dates in `lib/rankingRounds.ts`. Update the dates and semester there each semester; nothing is saved while they are missing or belong to another semester.
 
 #### Startup
 1. Run XAMPP and start modules "Apache" and "MySQL".

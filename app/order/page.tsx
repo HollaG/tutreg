@@ -83,6 +83,8 @@ import { classesActions, ClassState } from "../../store/classesReducer";
 
 import { Option } from "../../types/types";
 import ResultContainer from "../../components/Sorted/ResultContainer";
+import RankingNotice from "../../components/RankingNotice";
+import { saveRanking } from "../../lib/rankingClient";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ImportResponseData } from "../../types/api";
@@ -525,6 +527,7 @@ const Order = () => {
   const clickedCopy = () => {
     setActiveStep(4);
     onCopy();
+    saveRanking(shareLink);
   };
 
   // handle onboarding stuff (TODO - add guide)
@@ -1153,6 +1156,7 @@ const Order = () => {
                       </Button>
                     </InputRightElement>
                   </InputGroup>
+                  <RankingNotice />
                 </Box>
               </Stack>
             )}
