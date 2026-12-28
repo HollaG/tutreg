@@ -15,14 +15,16 @@ export type RankingSchedule = {
   round2End: string | null;
 };
 
-// TODO(owner): fill in from the NUS schedule before deploying.
+// Round 1 is open 12 Jan 0900-1700 and Round 2 is open 14 Jan 0900-1700. Saving starts
+// earlier, as students plan their rankings before Round 1 opens. Rankings
+// copied between the two count for Round 2. Update these each semester:
 // https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf
 export const RANKING_SCHEDULE: RankingSchedule = {
   ay: "2026-2027",
   sem: "2",
-  collectionStart: null,
-  round1End: null,
-  round2End: null,
+  collectionStart: "2027-01-01T00:00:00+08:00",
+  round1End: "2027-01-12T17:00:00+08:00",
+  round2End: "2027-01-14T17:00:00+08:00",
 };
 
 export type CollectionStatus =
