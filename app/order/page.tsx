@@ -528,8 +528,12 @@ const Order = () => {
   };
 
   // handle onboarding stuff (TODO - add guide)
+  const inputRef = useRef<HTMLInputElement>(null);
   const beginOnboarding = () => {
-    step1Ref.current?.scrollIntoView({ behavior: "smooth" });
+    step1Ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 200);
   };
 
   // refs for each step
@@ -682,6 +686,8 @@ const Order = () => {
     "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 11px)",
   );
 
+  // -------------------------------
+
   return (
     <FullPage>
       <Suspense fallback={null}>
@@ -782,6 +788,7 @@ const Order = () => {
         }}
         rowGap={"6rem"}
         columnGap="2rem"
+        mt="8rem"
       >
         <Container maxW={dualMode ? "100%" : "container.lg"}>
           <Stack>
@@ -820,6 +827,7 @@ const Order = () => {
                                   placeholder="https://shorten.nusmods.com/?... OR https://nusmods.com/timetable/sem-1/share?..."
                                   value={link}
                                   onChange={(e) => setLink(e.target.value)}
+                                  ref={inputRef}
                                 />
 
                                 {
@@ -921,6 +929,10 @@ const Order = () => {
                           </Button>
                         </Flex>
                       </form>
+                      <Text mt="1rem">
+                        Click-and-drag the 6 dots to re-order courses
+                      </Text>
+
                       <ModuleSortContainer
                         showAdditionalDetails={showAdditionalDetails}
                       />

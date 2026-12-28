@@ -10,6 +10,7 @@ import {
   SimpleGrid,
   Stack,
   Text,
+  Tooltip,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
@@ -60,31 +61,35 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
     useState<string>("");
 
   const handleOpen = (moduleCodeLessonType: string) => {
-    if (!dualMode) { // if not dual mode, open as per normal
+    if (!dualMode) {
+      // if not dual mode, open as per normal
       setSelectedModuleCodeLessonType(moduleCodeLessonType);
       // when opening the modal, set the changed classes to the currently selected classes, or none if there's none
       if (data.selectedClasses[moduleCodeLessonType]) {
         dispatch(
           classesActions.setChangedClasses(
             data.selectedClasses[moduleCodeLessonType].map(
-              (class_) => class_.classNo
-            ) || []
-          )
+              (class_) => class_.classNo,
+            ) || [],
+          ),
         );
       }
       onOpen();
     } else {
-      const [moduleCode, lessonType] = moduleCodeLessonType.split(": ")
+      const [moduleCode, lessonType] = moduleCodeLessonType.split(": ");
       // set the timetable modifying mode to true
-      dispatch(miscActions.setTimetableModifyingMode({
-        moduleCode,
-        lessonType: lessonType as LessonType
-      }));
+      dispatch(
+        miscActions.setTimetableModifyingMode({
+          moduleCode,
+          lessonType: lessonType as LessonType,
+        }),
+      );
     }
-
   };
 
-  let currentlyActiveModifyingMCLT = loadedMisc?.timetableModifyingMode ? `${loadedMisc.timetableModifyingMode.moduleCode}: ${loadedMisc.timetableModifyingMode.lessonType}` : null;
+  let currentlyActiveModifyingMCLT = loadedMisc?.timetableModifyingMode
+    ? `${loadedMisc.timetableModifyingMode.moduleCode}: ${loadedMisc.timetableModifyingMode.lessonType}`
+    : null;
   return (
     <>
       <TimetableModal
@@ -95,105 +100,117 @@ const ClassSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
 
       <Stack spacing={6} divider={<Divider />}>
         {loadedData &&
-          loadedData.moduleOrder.map(
-            (moduleCodeLessonType, index) => (
-              // <Card key={index}>
-              <Stack spacing={3} key={index} id={`class-sort-container-${moduleCodeLessonType}`}>
-                <Box textAlign="left">
-                  <Flex
-                    key={index}
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={1}
+          loadedData.moduleOrder.map((moduleCodeLessonType, index) => (
+            // <Card key={index}>
+            <Stack
+              spacing={3}
+              key={index}
+              id={`class-sort-container-${moduleCodeLessonType}`}
+            >
+              <Box textAlign="left">
+                <Flex
+                  key={index}
+                  justifyContent="space-between"
+                  alignItems="center"
+                  mb={1}
+                >
+                  <Text
+                    size="sm"
+                    fontWeight="semibold"
+                    display="flex"
+                    alignItems={"center"}
                   >
-                    <Text
-                      size="sm"
-                      fontWeight="semibold"
-                      display="flex"
-                      alignItems={"center"}
+                    <Icon
+                      viewBox="0 0 200 200"
+                      color={getModuleColorWithShade(
+                        data.colorMap,
+                        moduleCodeLessonType,
+                      )}
+                      mr={2}
                     >
-                      <Icon
-                        viewBox="0 0 200 200"
-                        color={getModuleColorWithShade(
-                          data.colorMap,
-                          moduleCodeLessonType
-                        )}
-                        mr={2}
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
-                        />
-                      </Icon>
-                      {index + 1}. {moduleCodeLessonType}
-                    </Text>
-                    {currentlyActiveModifyingMCLT === moduleCodeLessonType ? <Button size="xs" colorScheme="green" onClick={() => {
-                      // setIsModifying(false)
-                      // setSelectedClass(null)
-                      dispatch(miscActions.setTimetableModifyingMode(null))
-                    }}> Finish editing </Button> : <Button
-                      colorScheme="blue"
-                      onClick={() =>
-                        handleOpen(moduleCodeLessonType)
+                      <path
+                        fill="currentColor"
+                        d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
+                      />
+                    </Icon>
+                    {index + 1}. {moduleCodeLessonType}
+                  </Text>
+                  {currentlyActiveModifyingMCLT === moduleCodeLessonType ? (
+                    <Tooltip
+                      label={
+                        "Click on the classes in the timetable on the right to add/remove them!"
                       }
+                      isDisabled={dualMode ? false : true}
+                      placement="left"
+                      closeDelay={1000}
+                    >
+                      <Button
+                        size="xs"
+                        colorScheme="green"
+                        onClick={() => {
+                          // setIsModifying(false)
+                          // setSelectedClass(null)
+                          dispatch(miscActions.setTimetableModifyingMode(null));
+                        }}
+                      >
+                        {" "}
+                        Finish editing{" "}
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Button
+                      colorScheme="blue"
+                      onClick={() => handleOpen(moduleCodeLessonType)}
                       size="xs"
                     >
                       Add classes
-                    </Button>}
-                  </Flex>
+                    </Button>
+                  )}
+                </Flex>
 
-                  {showAdditionalDetails && (
-                    <>
-                      <Text>
-                        {getVacanciesForAllLessons(
-                          loadedData.totalModuleCodeLessonTypeMap[
-                            moduleCodeLessonType
-                          ]?.map((e) => e.size)
-                        )}{" "}
-                        vacancies / slot (Rd 1)
-                      </Text>
-                      <Text>
-                        Weeks{" "}
-                        {/* If there are multiple different weeks for different classes in the module, show that the weeks vary by class */}
-                        {checkMultipleDifferentWeeks(
-                          loadedData.totalModuleCodeLessonTypeMap[
-                            moduleCodeLessonType
-                          ]?.map(
-                            (e) =>
-                              e.classes[0].weeks
-                          )
-                        )
-                          ? "vary by class"
-                          : combineNumbers(
+                {showAdditionalDetails && (
+                  <>
+                    <Text>
+                      {getVacanciesForAllLessons(
+                        loadedData.totalModuleCodeLessonTypeMap[
+                          moduleCodeLessonType
+                        ]?.map((e) => e.size),
+                      )}{" "}
+                      vacancies / slot (Rd 1)
+                    </Text>
+                    <Text>
+                      Weeks{" "}
+                      {/* If there are multiple different weeks for different classes in the module, show that the weeks vary by class */}
+                      {checkMultipleDifferentWeeks(
+                        loadedData.totalModuleCodeLessonTypeMap[
+                          moduleCodeLessonType
+                        ]?.map((e) => e.classes[0].weeks),
+                      )
+                        ? "vary by class"
+                        : combineNumbers(
                             loadedData.totalModuleCodeLessonTypeMap[
                               moduleCodeLessonType
                             ]?.[0].classes[0].weeks
                               .toString()
-                              .replace(
-                                /\[|\]/g,
-                                ""
-                              )
-                              .split(",")
+                              .replace(/\[|\]/g, "")
+                              .split(","),
                           )}
-                      </Text>{" "}
-                    </>
-                  )}
-                </Box>
+                    </Text>{" "}
+                  </>
+                )}
+              </Box>
 
-                <ClassList
-                  moduleCodeLessonType={moduleCodeLessonType}
-                  showAdd={true}
-                />
-                {!loadedData.selectedClasses[
-                  moduleCodeLessonType
-                ] && <Text> No classes selected yet! </Text>}
+              <ClassList
+                moduleCodeLessonType={moduleCodeLessonType}
+                showAdd={true}
+              />
+              {!loadedData.selectedClasses[moduleCodeLessonType] && (
+                <Text> No classes selected yet! </Text>
+              )}
+            </Stack>
 
-
-              </Stack>
-
-              // </Card>
-            )
-          )}
+            // </Card>
+          ))}
         {/* </SimpleGrid> */}
       </Stack>
     </>
