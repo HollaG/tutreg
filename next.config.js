@@ -12,6 +12,7 @@ const getDevOrigins = () => {
 const nextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: getDevOrigins(),
+  serverExternalPackages: ["serverless-mysql", "mysql"],
   turbopack: {
     root: __dirname,
   },
