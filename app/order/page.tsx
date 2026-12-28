@@ -94,7 +94,12 @@ import {
 } from "../../lib/functions";
 
 import { miscActions, MiscState } from "../../store/misc";
-import { CopyIcon, InfoOutlineIcon, QuestionIcon, QuestionOutlineIcon } from "@chakra-ui/icons";
+import {
+  CopyIcon,
+  InfoOutlineIcon,
+  QuestionIcon,
+  QuestionOutlineIcon,
+} from "@chakra-ui/icons";
 import OrderImage from "../../public/assets/order_illustration.svg";
 import CTA_GENERAL, { PlayIcon } from "../../components/CTA_general";
 import ModuleSelect from "../../components/Select/ModuleSelect";
@@ -130,7 +135,7 @@ const ShareImportHandler = () => {
   useEffect(() => {
     if (share) {
       const link = tutregToNUSMods(
-        `https://tutreg.com/order?share=${share}`
+        `https://tutreg.com/order?share=${share}`,
       ) as string;
       sendPOST("/api/import", {
         url: link,
@@ -172,13 +177,14 @@ const Order = () => {
     setOffset(_offset);
   }, [_offset]);
 
-
   const toast = useToast();
   const user = useSelector((state: RootState) => state.user);
 
   const [link, setLink] = useState("");
   const isError =
-    !link.startsWith("https://nusmods.com/timetable/sem") && !link.includes('shorten.nusmods.com') && link !== "";
+    !link.startsWith("https://nusmods.com/timetable/sem") &&
+    !link.includes("shorten.nusmods.com") &&
+    link !== "";
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async (e: React.FormEvent) => {
@@ -212,7 +218,7 @@ const Order = () => {
 
   const handleSelectChange = (newValue: Option[]) => {
     setSelectedModules(newValue);
-    setTimeout(() => { });
+    setTimeout(() => {});
   };
 
   const data = useSelector((state: RootState) => state.classesInfo);
@@ -253,7 +259,7 @@ const Order = () => {
       }
 
       const matchedModules = moduleList.filter((module) =>
-        module.moduleCode.includes(sanitizedValue)
+        module.moduleCode.includes(sanitizedValue),
       );
 
       if (!matchedModules.length) return resolve([]);
@@ -278,11 +284,9 @@ const Order = () => {
         const filteredOptions = options.filter(
           (option) =>
             !(
-              selectedModules
-                .map((sel) => sel.value)
-                .includes(option.value) ||
+              selectedModules.map((sel) => sel.value).includes(option.value) ||
               data.moduleOrder.includes(option.value)
-            )
+            ),
         );
 
         // Group the options by module code
@@ -294,7 +298,7 @@ const Order = () => {
         filteredOptions.forEach((option) => {
           if (
             !groupedOptions.find(
-              (opt) => opt.label === option.label.split(":")[0]
+              (opt) => opt.label === option.label.split(":")[0],
             )
           ) {
             groupedOptions.push({
@@ -303,10 +307,7 @@ const Order = () => {
             });
           } else {
             groupedOptions
-              .find(
-                (opt) =>
-                  opt.label === option.label.split(":")[0]
-              )
+              .find((opt) => opt.label === option.label.split(":")[0])
               ?.options.push(option);
           }
         });
@@ -327,8 +328,7 @@ const Order = () => {
       })),
     });
 
-    if (!response.success || !response.data)
-      return alert("Unexpected error");
+    if (!response.success || !response.data) return alert("Unexpected error");
 
     dispatch(classesActions.addAvailableClasses(response.data));
 
@@ -348,7 +348,7 @@ const Order = () => {
       setTimetableLink("");
     } else {
       setTimetableLink(
-        generateLink({ ...data.selectedClasses, ...data.nonBiddable })
+        generateLink({ ...data.selectedClasses, ...data.nonBiddable }),
       );
     }
   }, [data]);
@@ -372,11 +372,7 @@ const Order = () => {
       // only update the cloud if the user has dismissed the alert that the data timing is behind.
       // check if there is a sync conflict first.
 
-      const docRef = doc(
-        fireDb,
-        SYNC_COLLECTION_NAME,
-        user.id.toString()
-      );
+      const docRef = doc(fireDb, SYNC_COLLECTION_NAME, user.id.toString());
 
       if (!alertNewer && !alertOlder) {
         // Check if the firebase data is newer than the local data
@@ -398,15 +394,11 @@ const Order = () => {
           }
           const fireData = d.data() as ClassState;
           // check if the latest firebase data is not the same as the last updated before the latest change
-          if (
-            fireData.lastUpdated !==
-            lastLastUpdatedReference.current
-          ) {
+          if (fireData.lastUpdated !== lastLastUpdatedReference.current) {
             // alert error
             // sync conflict!
             if (
-              fireData.lastUpdated >
-              classesStateReference.current.lastUpdated
+              fireData.lastUpdated > classesStateReference.current.lastUpdated
             ) {
               // cloud is NEWER
 
@@ -443,10 +435,7 @@ const Order = () => {
         const cloudClassesInfo = d.data() as ClassState;
 
         // if AY and SEM are different, delete the data.
-        if (
-          cloudClassesInfo.AY !== ay ||
-          cloudClassesInfo.SEM !== sem
-        ) {
+        if (cloudClassesInfo.AY !== ay || cloudClassesInfo.SEM !== sem) {
           deleteDoc(docRef);
           return;
         } else {
@@ -590,7 +579,7 @@ const Order = () => {
     function bind(
       key: string,
       description: string,
-      action: (e: Event) => void
+      action: (e: Event) => void,
     ) {
       shortcuts.current.push({ key, description });
       Mousetrap.bind(key, action);
@@ -675,235 +664,217 @@ const Order = () => {
 
   const Wrapper = dualMode ? FullPage : ContainedPage;
 
-
   // ------------- LEGEND --------------
   // generate a colour map for the modules selected
-  let colorList: string[] = []
-  const [colorMap, setColorMap] = useState<(string | null)[]>([])
+  let colorList: string[] = [];
+  const [colorMap, setColorMap] = useState<(string | null)[]>([]);
   useEffect(() => {
-    setColorMap(classesInfo.colorMap)
-  }, [classesInfo.colorMap])
+    setColorMap(classesInfo.colorMap);
+  }, [classesInfo.colorMap]);
 
   colorMap.forEach((mclt, index) => {
     // cap at 3
-    if (mclt != null && colorList.length < 3) colorList.push(getModuleColor(colorMap, mclt))
-  })
+    if (mclt != null && colorList.length < 3)
+      colorList.push(getModuleColor(colorMap, mclt));
+  });
   const STATIC_STRIPED_BG_COLOR = useColorModeValue(
-    'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.2) 10px, rgba(0,0,0,0.2) 11px)',
-    'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 11px)'
-  )
+    "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.2) 10px, rgba(0,0,0,0.2) 11px)",
+    "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.2) 10px, rgba(255,255,255,0.2) 11px)",
+  );
 
-
-
-
-  return (<FullPage>
-    <Suspense fallback={null}>
-      <ShareImportHandler />
-    </Suspense>
-    <Container minW="container.lg">
-      {alertNewer && (
-        <Alert
-          status="warning"
-          justifyContent={"space-between"}
-          // flexWrap="wrap"
-          alignItems={"center"}
-        >
-          <Flex alignItems={"center"}>
-            <AlertIcon />A newer version of your ranking has been
-            detected in the cloud (uploaded{" "}
-            {formatTimeElapsed(new Date(alertNewer).toString())}).
-          </Flex>
-          <Flex
-            minWidth={"160px"}
-            flexWrap="wrap"
-            justifyContent={"end"}
+  return (
+    <FullPage>
+      <Suspense fallback={null}>
+        <ShareImportHandler />
+      </Suspense>
+      <Container minW="container.lg">
+        {alertNewer && (
+          <Alert
+            status="warning"
+            justifyContent={"space-between"}
+            // flexWrap="wrap"
+            alignItems={"center"}
           >
-            <Button
-              size="xs"
-              colorScheme={"red"}
-              onClick={replaceLocalData}
-              mb={1}
-            >
-              Download cloud
-            </Button>
-            <Button
-              size="xs"
-              colorScheme={"red"}
-              ml={2}
-              onClick={uploadLocalData}
-            >
-              Upload local
-            </Button>
-          </Flex>
+            <Flex alignItems={"center"}>
+              <AlertIcon />A newer version of your ranking has been detected in
+              the cloud (uploaded{" "}
+              {formatTimeElapsed(new Date(alertNewer).toString())}).
+            </Flex>
+            <Flex minWidth={"160px"} flexWrap="wrap" justifyContent={"end"}>
+              <Button
+                size="xs"
+                colorScheme={"red"}
+                onClick={replaceLocalData}
+                mb={1}
+              >
+                Download cloud
+              </Button>
+              <Button
+                size="xs"
+                colorScheme={"red"}
+                ml={2}
+                onClick={uploadLocalData}
+              >
+                Upload local
+              </Button>
+            </Flex>
+          </Alert>
+        )}
+        {alertOlder && (
+          <Alert
+            status="warning"
+            justifyContent={"space-between"}
+            alignItems={"center"}
+          >
+            <Flex alignItems={"center"} flexGrow={1}>
+              <AlertIcon />
+              An older version of your ranking has been detected in the cloud
+              (uploaded {formatTimeElapsed(new Date(alertOlder).toString())}).
+            </Flex>
+            <Flex minWidth={"160px"} flexWrap="wrap" justifyContent={"end"}>
+              <Button
+                size="xs"
+                colorScheme={"red"}
+                mb={1}
+                onClick={replaceLocalData}
+              >
+                Download cloud
+              </Button>
+              <Button
+                size="xs"
+                colorScheme={"red"}
+                onClick={uploadLocalData}
+                ml={2}
+              >
+                Upload local
+              </Button>
+            </Flex>
+          </Alert>
+        )}
+        <Alert status="success">
+          <AlertIcon />
+          TutReg has been updated for AY26/27 Sem 2!
         </Alert>
-      )}
-      {alertOlder && (
-        <Alert
-          status="warning"
-          justifyContent={"space-between"}
-          alignItems={"center"}
-        >
-          <Flex alignItems={"center"} flexGrow={1}>
-            <AlertIcon />
-            An older version of your ranking has been detected in
-            the cloud (uploaded{" "}
-            {formatTimeElapsed(new Date(alertOlder).toString())}).
-          </Flex>
-          <Flex
-            minWidth={"160px"}
-            flexWrap="wrap"
-            justifyContent={"end"}
-
-          >
+        <CTA_GENERAL
+          title="🥇 Rank your classes"
+          description="Not sure how to rank your classes for Tutorial Registration? Use this tool to generate the most optimal ranking for you, based on your preferences!"
+          image={OrderImage}
+          ButtonLeft={
             <Button
-              size="xs"
-              colorScheme={"red"}
-              mb={1}
-              onClick={replaceLocalData}
+              // rounded={"full"}
+              // size={"lg"}
+              fontWeight={"normal"}
+              px={6}
+              colorScheme={"blue"}
+              onClick={beginOnboarding}
             >
-              Download cloud
+              Get started
             </Button>
-            <Button
-              size="xs"
-              colorScheme={"red"}
-              onClick={uploadLocalData}
-              ml={2}
-            >
-              Upload local
-            </Button>
-          </Flex>
-        </Alert>
-      )}
-      <Alert status='success'>
-        <AlertIcon />
-        TutReg has been updated for AY26/27 Sem 1!
-      </Alert>
-      <CTA_GENERAL
-        title="🥇 Rank your classes"
-        description="Not sure how to rank your classes for Tutorial Registration? Use this tool to generate the most optimal ranking for you, based on your preferences!"
-        image={OrderImage}
-        ButtonLeft={
-          <Button
-            // rounded={"full"}
-            // size={"lg"}
-            fontWeight={"normal"}
-            px={6}
-            colorScheme={"blue"}
-            onClick={beginOnboarding}
-          >
-            Get started
-          </Button>
-        }
-        ButtonRight={HOW_IT_WORKS}
-      />
-    </Container>
+          }
+          ButtonRight={HOW_IT_WORKS}
+        />
+      </Container>
 
-    <Grid templateColumns={{ base: "1fr", xl: (dualMode) ? `${1 + offset}fr ${1 - offset}fr` : "1fr" }} rowGap={"6rem"} columnGap="2rem">
-      <Container maxW={dualMode ? "100%" : "container.lg"}>
+      <Grid
+        templateColumns={{
+          base: "1fr",
+          xl: dualMode ? `${1 + offset}fr ${1 - offset}fr` : "1fr",
+        }}
+        rowGap={"6rem"}
+        columnGap="2rem"
+      >
+        <Container maxW={dualMode ? "100%" : "container.lg"}>
+          <Stack>
+            <Stepper index={activeStep} orientation="vertical" w="full">
+              <Box width="100%" ref={step1Ref}>
+                <Step>
+                  <StepIndicator>
+                    <StepStatus
+                      complete={<StepIcon />}
+                      incomplete={<StepNumber />}
+                      active={<StepNumber />}
+                    />
+                  </StepIndicator>
 
-
-        <Stack>
-
-          <Stepper index={activeStep} orientation="vertical" w="full">
-            <Box width="100%" ref={step1Ref}>
-              <Step>
-                <StepIndicator>
-                  <StepStatus
-                    complete={<StepIcon />}
-                    incomplete={<StepNumber />}
-                    active={<StepNumber />}
-                  />
-                </StepIndicator>
-
-                <Box w="100%" ml={2}>
-                  <Flex
-                    alignItems={"center"}
-                    justifyContent="space-between"
-                  >
-                    <Box>
-                      <StepTitle>{steps[0].title}</StepTitle>
-                      <StepDescription>
-                        {steps[0].description}
-                      </StepDescription>
-                    </Box>
-                    {DetailsButton}
-                  </Flex>
-
-                  <Stack p={1}>
-                    <form onSubmit={handleSubmit}>
-                      <Flex>
-                        <FormControl isInvalid={isError}>
-                          <Flex
-                            // alignItems={"center"}
-                            justifyContent="space-between"
-                          >
-                            <Box mr={3} flexGrow={1}>
-                              <Input
-                                placeholder="https://shorten.nusmods.com/?... OR https://nusmods.com/timetable/sem-1/share?..."
-                                value={link}
-                                onChange={(e) =>
-                                  setLink(
-                                    e.target.value
-                                  )
-                                }
-                              />
-
-                              {
-                                <FormHelperText>
-                                  {" "}
-                                  Paste the timetable
-                                  link you send to
-                                  your friends!
-                                </FormHelperText>
-                              }
-                              {isError && (
-                                <FormErrorMessage>
-                                  Invalid share link!
-                                </FormErrorMessage>
-                              )}
-                            </Box>
-                            <Box
-                              width="85px"
-                              minWidth={"85px"}
-                              flexShrink={0}
-                            >
-                              <Tooltip
-                                hasArrow
-                                label="Importing a new timetable will clear your previously selected courses, if any!"
-                                textAlign="center"
-                              >
-                                <Button
-                                  type="submit"
-                                  colorScheme="blue"
-                                  isDisabled={!link}
-                                  isLoading={
-                                    isSubmitting
-                                  }
-                                >
-                                  {" "}
-                                  Import
-                                </Button>
-                              </Tooltip>
-                            </Box>
-                          </Flex>
-                        </FormControl>
-                      </Flex>
-                    </form>
-                    <Flex
-                      justifyContent={"space-between"}
-                      alignItems="center"
-                    >
-                      <Divider />
-                      <Text mx={3} fontWeight="semibold">
-                        {" "}
-                        or{" "}
-                      </Text>
-                      <Divider />
+                  <Box w="100%" ml={2}>
+                    <Flex alignItems={"center"} justifyContent="space-between">
+                      <Box>
+                        <StepTitle>{steps[0].title}</StepTitle>
+                        <StepDescription>
+                          {steps[0].description}
+                        </StepDescription>
+                      </Box>
+                      {DetailsButton}
                     </Flex>
-                    <form onSubmit={(e) => e.preventDefault()}>
-                      <Flex>
-                        <Box flex={1} mr={3}>
-                          {/* <FormControl>
+
+                    <Stack p={1}>
+                      <form onSubmit={handleSubmit}>
+                        <Flex>
+                          <FormControl isInvalid={isError}>
+                            <Flex
+                              // alignItems={"center"}
+                              justifyContent="space-between"
+                            >
+                              <Box mr={3} flexGrow={1}>
+                                <Input
+                                  placeholder="https://shorten.nusmods.com/?... OR https://nusmods.com/timetable/sem-1/share?..."
+                                  value={link}
+                                  onChange={(e) => setLink(e.target.value)}
+                                />
+
+                                {
+                                  <FormHelperText>
+                                    {" "}
+                                    Paste the timetable link you send to your
+                                    friends!
+                                  </FormHelperText>
+                                }
+                                {isError && (
+                                  <FormErrorMessage>
+                                    Invalid share link!
+                                  </FormErrorMessage>
+                                )}
+                              </Box>
+                              <Box
+                                width="85px"
+                                minWidth={"85px"}
+                                flexShrink={0}
+                              >
+                                <Tooltip
+                                  hasArrow
+                                  label="Importing a new timetable will clear your previously selected courses, if any!"
+                                  textAlign="center"
+                                >
+                                  <Button
+                                    type="submit"
+                                    colorScheme="blue"
+                                    isDisabled={!link}
+                                    isLoading={isSubmitting}
+                                  >
+                                    {" "}
+                                    Import
+                                  </Button>
+                                </Tooltip>
+                              </Box>
+                            </Flex>
+                          </FormControl>
+                        </Flex>
+                      </form>
+                      <Flex
+                        justifyContent={"space-between"}
+                        alignItems="center"
+                      >
+                        <Divider />
+                        <Text mx={3} fontWeight="semibold">
+                          {" "}
+                          or{" "}
+                        </Text>
+                        <Divider />
+                      </Flex>
+                      <form onSubmit={(e) => e.preventDefault()}>
+                        <Flex>
+                          <Box flex={1} mr={3}>
+                            {/* <FormControl>
                                                 <AsyncSelect
                                                     instanceId={`${ay}-select`}
                                                     closeMenuOnSelect={false}
@@ -932,359 +903,416 @@ const Order = () => {
                                                     are not shown.
                                                 </FormHelperText>
                                             </FormControl> */}
-                          <ModuleSelect
-                            onSelect={handleSelectChange}
-                            additionalFilter={
-                              filterSelectedModules
-                            }
-                            isMulti
-                            hideNonBiddable={true}
-                          />
+                            <ModuleSelect
+                              onSelect={handleSelectChange}
+                              additionalFilter={filterSelectedModules}
+                              isMulti
+                              hideNonBiddable={true}
+                            />
+                          </Box>
+                          <Button
+                            onClick={() => addModules()}
+                            type="submit"
+                            colorScheme="blue"
+                            width="85px"
+                          >
+                            {" "}
+                            Add{" "}
+                          </Button>
+                        </Flex>
+                      </form>
+                      <ModuleSortContainer
+                        showAdditionalDetails={showAdditionalDetails}
+                      />
+                    </Stack>
+                  </Box>
+
+                  <StepSeparator />
+                </Step>
+              </Box>
+              <Box width="100%" ref={step2Ref}>
+                <Step>
+                  <StepIndicator>
+                    <StepStatus
+                      complete={<StepIcon />}
+                      incomplete={<StepNumber />}
+                      active={<StepNumber />}
+                    />
+                  </StepIndicator>
+
+                  <Box w="100%" ml={2}>
+                    <Flex alignItems={"center"} justifyContent="space-between">
+                      <Box>
+                        <StepTitle>{steps[1].title}</StepTitle>
+                        <StepDescription>
+                          {steps[1].description}
+                        </StepDescription>
+                      </Box>
+                      {DetailsButton}
+                    </Flex>
+                    <Stack p={1}>
+                      <ClassSortContainer
+                        showAdditionalDetails={showAdditionalDetails}
+                      />
+                    </Stack>
+                  </Box>
+
+                  <StepSeparator />
+                </Step>
+              </Box>
+              <Box w="100%" ref={step3Ref}>
+                <Step>
+                  <StepIndicator>
+                    <StepStatus
+                      complete={<StepIcon />}
+                      incomplete={<StepNumber />}
+                      active={<StepNumber />}
+                    />
+                  </StepIndicator>
+
+                  <Box w="100%" ml={2}>
+                    <Flex alignItems={"center"} justifyContent="space-between">
+                      <Box>
+                        <StepTitle>{steps[2].title}</StepTitle>
+                        <StepDescription>
+                          {steps[2].description}
+                        </StepDescription>
+                      </Box>
+                      {DetailsButton}
+                    </Flex>
+                    <Stack p={1}>
+                      <ResultContainer
+                        showAdditionalDetails={showAdditionalDetails}
+                        setShareLink={setShareLink}
+                      />
+                    </Stack>
+                  </Box>
+
+                  <StepSeparator />
+                </Step>
+              </Box>
+              <Box w="100%" ref={step4Ref}>
+                <Step>
+                  <StepIndicator>
+                    <StepStatus
+                      complete={<StepIcon />}
+                      incomplete={<StepNumber />}
+                      active={<StepNumber />}
+                    />
+                  </StepIndicator>
+
+                  <Box w="100%" ml={2}>
+                    <Flex alignItems={"center"} justifyContent="space-between">
+                      <Box>
+                        <StepTitle>{steps[3].title}</StepTitle>
+                        <StepDescription>
+                          {steps[3].description}
+                        </StepDescription>
+                      </Box>
+                      {/* {DetailsButton} */}
+                    </Flex>
+                  </Box>
+
+                  <StepSeparator />
+                </Step>
+              </Box>
+            </Stepper>
+            <Stack p={1}>
+              <Box>
+                <Flex
+                  fontWeight="semibold"
+                  mb={2}
+                  ml={2}
+                  display="flex"
+                  flexWrap={"wrap"}
+                >
+                  {" "}
+                  Export link
+                  <Popover>
+                    <PopoverTrigger>
+                      <Text
+                        as={Box}
+                        ml={2}
+                        fontWeight="normal"
+                        borderBottom={"2px dotted"}
+                        // borderBottomColor={useColorModeValue(
+                        //     "black",
+                        //     "white"
+                        // )}
+                        cursor="help"
+                      >
+                        to Tutreg Companion Extension
+                      </Text>
+                    </PopoverTrigger>
+                    <PopoverContent>
+                      <PopoverArrow />
+                      <PopoverCloseButton />
+
+                      <PopoverBody fontWeight={"normal"}>
+                        The Tutreg Companion Extension helps you import the
+                        ranking of classes you just made above into EduRec with
+                        just two button presses.
+                      </PopoverBody>
+                      <PopoverFooter
+                        display="flex"
+                        justifyContent={"right"}
+                        w="100%"
+                        alignItems={"center"}
+                      >
+                        <Box>
+                          <Link
+                            // as={NextLink}
+                            isExternal
+                            href="https://chrome.google.com/webstore/detail/tutreg-companion-extensio/alklihigfndbjjihbglpfpadlmkcgdja"
+                            // open in new window
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button size="xs" mr={2} colorScheme="orange">
+                              Get extension{" "}
+                            </Button>
+                          </Link>
                         </Box>
-                        <Button
-                          onClick={() => addModules()}
-                          type="submit"
-                          colorScheme="blue"
-                          width="85px"
-                        >
-                          {" "}
-                          Add{" "}
-                        </Button>
-                      </Flex>
-                    </form>
-                    <ModuleSortContainer
-                      showAdditionalDetails={
-                        showAdditionalDetails
-                      }
-                    />
-                  </Stack>
-                </Box>
+                        <Box>
+                          <Link as={NextLink} href="/extension">
+                            <Button size="xs" colorScheme={"blue"}>
+                              Learn more
+                            </Button>
+                          </Link>
+                        </Box>
+                      </PopoverFooter>
+                    </PopoverContent>
+                  </Popover>
+                </Flex>
+                <InputGroup>
+                  {/* <InputLeftAddon>Export link</InputLeftAddon> */}
 
-                <StepSeparator />
-              </Step>
-            </Box>
-            <Box width="100%" ref={step2Ref}>
-              <Step>
-                <StepIndicator>
-                  <StepStatus
-                    complete={<StepIcon />}
-                    incomplete={<StepNumber />}
-                    active={<StepNumber />}
-                  />
-                </StepIndicator>
+                  <InputLeftElement>
+                    <CopyIcon />
+                  </InputLeftElement>
+                  <Input readOnly value={shareLink} onClick={clickedCopy} />
+                  <InputRightElement width="4.5rem">
+                    <Button
+                      h="1.75rem"
+                      size="sm"
+                      onClick={clickedCopy}
+                      w="70px"
+                      colorScheme={hasCopied ? "green" : "gray"}
+                      mr={2}
+                    >
+                      {hasCopied ? "Copied!" : "Copy"}
+                    </Button>
+                  </InputRightElement>
+                </InputGroup>
+              </Box>
+            </Stack>
 
-                <Box w="100%" ml={2}>
-                  <Flex
-                    alignItems={"center"}
-                    justifyContent="space-between"
-                  >
-                    <Box>
-                      <StepTitle>{steps[1].title}</StepTitle>
-                      <StepDescription>
-                        {steps[1].description}
-                      </StepDescription>
-                    </Box>
-                    {DetailsButton}
-                  </Flex>
-                  <Stack p={1}>
-                    <ClassSortContainer
-                      showAdditionalDetails={
-                        showAdditionalDetails
-                      }
-                    />
-                  </Stack>
-                </Box>
-
-                <StepSeparator />
-              </Step>
-            </Box>
-            <Box w="100%" ref={step3Ref}>
-              <Step>
-                <StepIndicator>
-                  <StepStatus
-                    complete={<StepIcon />}
-                    incomplete={<StepNumber />}
-                    active={<StepNumber />}
-                  />
-                </StepIndicator>
-
-                <Box w="100%" ml={2}>
-                  <Flex
-                    alignItems={"center"}
-                    justifyContent="space-between"
-                  >
-                    <Box>
-                      <StepTitle>{steps[2].title}</StepTitle>
-                      <StepDescription>
-                        {steps[2].description}
-                      </StepDescription>
-                    </Box>
-                    {DetailsButton}
-                  </Flex>
-                  <Stack p={1}>
-                    <ResultContainer
-                      showAdditionalDetails={
-                        showAdditionalDetails
-                      }
-                      setShareLink={setShareLink}
-                    />
-                  </Stack>
-                </Box>
-
-                <StepSeparator />
-              </Step>
-            </Box>
-            <Box w="100%" ref={step4Ref}>
-              <Step>
-                <StepIndicator>
-                  <StepStatus
-                    complete={<StepIcon />}
-                    incomplete={<StepNumber />}
-                    active={<StepNumber />}
-                  />
-                </StepIndicator>
-
-                <Box w="100%" ml={2}>
-                  <Flex
-                    alignItems={"center"}
-                    justifyContent="space-between"
-                  >
-                    <Box>
-                      <StepTitle>{steps[3].title}</StepTitle>
-                      <StepDescription>
-                        {steps[3].description}
-                      </StepDescription>
-                    </Box>
-                    {/* {DetailsButton} */}
-                  </Flex>
-                </Box>
-
-                <StepSeparator />
-              </Step>
-            </Box>
-          </Stepper>
-          <Stack p={1}>
-            <Box>
-              <Flex
-                fontWeight="semibold"
-                mb={2}
-                ml={2}
-                display="flex"
-                flexWrap={"wrap"}
+            {showShortcuts && (
+              <Text
+                mt={10}
+                fontWeight="light"
+                textAlign={"right"}
+                fontSize="sm"
               >
                 {" "}
-                Export link
-                <Popover>
-                  <PopoverTrigger>
-                    <Text
-                      as={Box}
-                      ml={2}
-                      fontWeight="normal"
-                      borderBottom={"2px dotted"}
-                      // borderBottomColor={useColorModeValue(
-                      //     "black",
-                      //     "white"
-                      // )}
-                      cursor="help"
-                    >
-                      to Tutreg Companion Extension
-                    </Text>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <PopoverArrow />
-                    <PopoverCloseButton />
-
-                    <PopoverBody fontWeight={"normal"}>
-                      The Tutreg Companion Extension helps you
-                      import the ranking of classes you just made
-                      above into EduRec with just two button
-                      presses.
-                    </PopoverBody>
-                    <PopoverFooter
-                      display="flex"
-                      justifyContent={"right"}
-                      w="100%"
-                      alignItems={"center"}
-                    >
-                      <Box>
-                        <Link
-                          // as={NextLink}
-                          isExternal
-                          href="https://chrome.google.com/webstore/detail/tutreg-companion-extensio/alklihigfndbjjihbglpfpadlmkcgdja"
-                          // open in new window
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Button
-                            size="xs"
-                            mr={2}
-                            colorScheme="orange"
-                          >
-                            Get extension{" "}
-                          </Button>
-                        </Link>
-                      </Box>
-                      <Box>
-                        <Link as={NextLink} href="/extension">
-                          <Button
-                            size="xs"
-                            colorScheme={"blue"}
-                          >
-                            Learn more
-                          </Button>
-                        </Link>
-                      </Box>
-                    </PopoverFooter>
-                  </PopoverContent>
-                </Popover>
-              </Flex>
-              <InputGroup>
-                {/* <InputLeftAddon>Export link</InputLeftAddon> */}
-
-                <InputLeftElement>
-                  <CopyIcon />
-                </InputLeftElement>
-                <Input
-                  readOnly
-                  value={shareLink}
-                  onClick={clickedCopy}
-                />
-                <InputRightElement width="4.5rem">
-                  <Button
-                    h="1.75rem"
-                    size="sm"
-                    onClick={clickedCopy}
-                    w="70px"
-                    colorScheme={hasCopied ? "green" : "gray"}
-                    mr={2}
-                  >
-                    {hasCopied ? "Copied!" : "Copy"}
-                  </Button>
-                </InputRightElement>
-              </InputGroup>
-            </Box>
+                Pst, did you know you can press <Kbd>1</Kbd> <Kbd> 2</Kbd>{" "}
+                <Kbd> 3</Kbd> <Kbd>4</Kbd> to jump steps?{" "}
+              </Text>
+            )}
           </Stack>
+        </Container>
+        <Box
+          position="sticky"
+          top="64px" // below your Nav height
+          alignSelf="start" // important so it doesn't stretch
+          maxH="calc(100vh - 64px)"
+          overflowY="auto" //</SimpleGrid>>
+        >
+          <LiveTimetable />
+          <Flex justifyContent={"end"} mt={3}>
+            {isBiggerThanXl && (
+              <HStack>
+                {dualMode ? (
+                  <Flex justifyContent={"center"} gap="0.25rem">
+                    <Tooltip label="Decrease the size of the timetable view">
+                      <Button
+                        isDisabled={offset >= 0.6}
+                        onClick={() =>
+                          dispatch(
+                            miscActions.setOffset(Math.min(offset + 0.1, 0.6)),
+                          )
+                        }
+                        colorScheme="blue"
+                        variant="subtle"
+                        size="sm"
+                      >
+                        {" "}
+                        <TbZoomOut />{" "}
+                      </Button>
+                    </Tooltip>
+                    <Tooltip label="Increase the size of the timetable view">
+                      <Button
+                        isDisabled={offset <= -0.6}
+                        onClick={() =>
+                          dispatch(
+                            miscActions.setOffset(Math.max(offset - 0.1, -0.6)),
+                          )
+                        }
+                        colorScheme="blue"
+                        variant="subtle"
+                        size="sm"
+                      >
+                        {" "}
+                        <TbZoomIn />{" "}
+                      </Button>
+                    </Tooltip>
+                  </Flex>
+                ) : (
+                  <></>
+                )}
+                <Button
+                  onClick={() => {
+                    dispatch(miscActions.setDualMode(!dualMode));
+                    dispatch(miscActions.setTimetableModifyingMode(null));
+                  }}
+                  colorScheme="teal"
+                  size="sm"
+                >
+                  {dualMode ? "Switch to single view" : "Switch to dual view"}
+                  {!dualMode ? (
+                    <Tag
+                      ml={3}
+                      size={"sm"}
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #ffd6e7 0%, #ffe7c7 18%, #fff6bf 36%, #d9ffd6 54%, #d6f0ff 72%, #ead6ff 90%, #ffd6e7 100%)",
+                        color: "#111",
+                      }}
+                    >
+                      NEW
+                    </Tag>
+                  ) : null}
+                </Button>
+              </HStack>
+            )}
+          </Flex>
+        </Box>
+      </Grid>
 
-          {showShortcuts && (
-            <Text
-              mt={10}
-              fontWeight="light"
-              textAlign={"right"}
-              fontSize="sm"
-            >
-              {" "}
-              Pst, did you know you can press <Kbd>1</Kbd> <Kbd> 2</Kbd>{" "}
-              <Kbd> 3</Kbd> <Kbd>4</Kbd> to jump steps?{" "}
-            </Text>
-          )}
-        </Stack>
-      </Container>
-      <Box
-        position="sticky"
-        top="64px"          // below your Nav height
-        alignSelf="start"   // important so it doesn't stretch
-        maxH="calc(100vh - 64px)"
-        overflowY="auto"    //</SimpleGrid>>
-      >
-        <LiveTimetable />
-        <Flex justifyContent={"end"} mt={3}>
+      {miscState &&
+        document.getElementById("live-timetable-legend") &&
+        createPortal(
+          <Flex justifyContent={"space-between"}>
+            {!miscState.timetableModifyingMode ? (
+              <Grid
+                gridTemplateColumns={"64px 1fr"}
+                alignItems={"center"}
+                columnGap={4}
+              >
+                <>
+                  <HStack justifyContent={"end"}>
+                    {colorList.map((color, index) => (
+                      <Button
+                        key={`solid-${index}`}
+                        size="xxs"
+                        colorScheme={color}
+                      ></Button>
+                    ))}
+                  </HStack>
+                  <Tooltip label="These are the classes that you intend to bid for in Tutorial Registration. Solid colours indicate your top choices.">
+                    <Text>
+                      Biddable classes (first choice){" "}
+                      <QuestionOutlineIcon fontSize={"sm"} />
+                    </Text>
+                  </Tooltip>
+                  <HStack justifyContent={"end"}>
+                    {colorList.map((color, index) => (
+                      <Button
+                        key={`subtle-${index}`}
+                        size="xxs"
+                        colorScheme={color}
+                        variant="subtle"
+                      ></Button>
+                    ))}
+                  </HStack>
+                  <Tooltip label="These are the classes that you intend to bid for in Tutorial Registration. Subtle colours indicate your lower choices.">
+                    <Text>
+                      Biddable classes (not first choice){" "}
+                      <QuestionOutlineIcon fontSize={"sm"} />
+                    </Text>
+                  </Tooltip>
+                  <Box
+                    style={{
+                      width: "64px",
+                      height: "1rem",
+                      backgroundImage: STATIC_STRIPED_BG_COLOR,
+                    }}
+                  ></Box>
+                  <Tooltip label="These are reference classes that you do not intend to bid for in Tutorial Registration. They are added to your timetable for reference only.">
+                    <Text>
+                      Reference classes <QuestionOutlineIcon fontSize={"sm"} />
+                    </Text>
+                  </Tooltip>
+                </>
+              </Grid>
+            ) : (
+              <Grid
+                gridTemplateColumns={"64px 1fr"}
+                alignItems={"center"}
+                columnGap={4}
+              >
+                <Button
+                  size="xxs"
+                  colorScheme={getModuleColor(
+                    colorMap,
+                    `${miscState.timetableModifyingMode.moduleCode}: ${miscState.timetableModifyingMode.lessonType}`,
+                  )}
+                ></Button>
+                <Text>
+                  Classes you&apos;ve selected for{" "}
+                  {miscState.timetableModifyingMode.moduleCode}:{" "}
+                  {miscState.timetableModifyingMode.lessonType}
+                </Text>
+                <Button
+                  size="xxs"
+                  colorScheme={getModuleColor(
+                    colorMap,
+                    `${miscState.timetableModifyingMode.moduleCode}: ${miscState.timetableModifyingMode.lessonType}`,
+                  )}
+                  variant={"outline"}
+                ></Button>
 
-
-          {isBiggerThanXl &&
-            <HStack>
-
-
-              {dualMode ? <Flex justifyContent={'center'} gap="0.25rem">
-                <Tooltip label="Decrease the size of the timetable view">
-
-                  <Button isDisabled={offset >= 0.6} onClick={() => dispatch(miscActions.setOffset(Math.min(offset + 0.1, 0.6)))} colorScheme="blue" variant="subtle" size="sm">  <TbZoomOut /> </Button>
-                </Tooltip>
-                <Tooltip label="Increase the size of the timetable view">
-
-                  <Button isDisabled={offset <= -0.6} onClick={() => dispatch(miscActions.setOffset(Math.max(offset - 0.1, -0.6)))} colorScheme="blue" variant="subtle" size="sm"> <TbZoomIn /> </Button>
-                </Tooltip>
-              </Flex> : <></>}
-              <Button onClick={() => { dispatch(miscActions.setDualMode(!dualMode)); dispatch(miscActions.setTimetableModifyingMode(null)) }} colorScheme="teal" size="sm">
-
-                {dualMode ? "Switch to single view" : "Switch to dual view"}
-                {!dualMode ? <Tag ml={3} size={"sm"} style={{
-                  background: "linear-gradient(135deg, #ffd6e7 0%, #ffe7c7 18%, #fff6bf 36%, #d9ffd6 54%, #d6f0ff 72%, #ead6ff 90%, #ffd6e7 100%)",
-                  color: "#111"
-                }}>NEW</Tag> : null}
-              </Button>
+                <Text>Other classes you can select (click to select)</Text>
+                <Box
+                  style={{
+                    width: "64px",
+                    height: "1rem",
+                    backgroundImage: STATIC_STRIPED_BG_COLOR,
+                  }}
+                ></Box>
+                <Text>
+                  Classes not relating to{" "}
+                  {miscState.timetableModifyingMode.moduleCode}:{" "}
+                  {miscState.timetableModifyingMode.lessonType}
+                </Text>
+              </Grid>
+            )}
+            <HStack gap={"0.8rem"}>
+              <Image
+                src={logo.src}
+                alt="Tutreg Logo"
+                width="30px"
+                height="30px"
+              />
+              <Heading as="h4" size="md">
+                tutreg.com
+              </Heading>
             </HStack>
-          }
-        </Flex>
-
-
-      </Box>
-    </Grid>
-
-    {miscState && document.getElementById("live-timetable-legend") &&
-
-      createPortal(<Flex justifyContent={'space-between'}>
-
-        {
-          !miscState.timetableModifyingMode ?
-
-
-            <Grid gridTemplateColumns={'64px 1fr'} alignItems={'center'} columnGap={4}>
-              <>
-                <HStack justifyContent={'end'}>{colorList.map((color, index) => <Button key={`solid-${index}`} size="xxs" colorScheme={color}></Button>)}
-                </HStack>
-                <Tooltip label="These are the classes that you intend to bid for in Tutorial Registration. Solid colours indicate your top choices.">
-                  <Text>Biddable classes (first choice) <QuestionOutlineIcon fontSize={"sm"} /></Text>
-                </Tooltip>
-                <HStack justifyContent={'end'}>
-                  {colorList.map((color, index) => <Button key={`subtle-${index}`} size="xxs" colorScheme={color} variant="subtle"></Button>)}
-                </HStack>
-                <Tooltip label="These are the classes that you intend to bid for in Tutorial Registration. Subtle colours indicate your lower choices.">
-                  <Text>Biddable classes (not first choice) <QuestionOutlineIcon fontSize={"sm"} /></Text>
-                </Tooltip>
-                <Box style={{
-                  width: "64px",
-                  height: "1rem",
-                  backgroundImage: STATIC_STRIPED_BG_COLOR,
-                }}></Box>
-                <Tooltip label="These are reference classes that you do not intend to bid for in Tutorial Registration. They are added to your timetable for reference only.">
-
-                  <Text>Reference classes <QuestionOutlineIcon fontSize={"sm"} /></Text>
-                </Tooltip>
-              </>
-
-
-            </Grid>
-
-
-
-            :
-            <Grid gridTemplateColumns={'64px 1fr'} alignItems={'center'} columnGap={4}>
-              <Button size="xxs" colorScheme={getModuleColor(colorMap, `${miscState.timetableModifyingMode.moduleCode}: ${miscState.timetableModifyingMode.lessonType}`)}></Button>
-              <Text>Classes you&apos;ve selected for {miscState.timetableModifyingMode.moduleCode}: {miscState.timetableModifyingMode.lessonType}</Text>
-              <Button size="xxs" colorScheme={getModuleColor(colorMap, `${miscState.timetableModifyingMode.moduleCode}: ${miscState.timetableModifyingMode.lessonType}`)} variant={"outline"}></Button>
-
-              <Text>Other classes you can select (click to select)</Text>
-              <Box style={{
-                width: "64px",
-                height: "1rem",
-                backgroundImage: STATIC_STRIPED_BG_COLOR,
-              }}></Box>
-              <Text>Classes not relating to {miscState.timetableModifyingMode.moduleCode}: {miscState.timetableModifyingMode.lessonType}</Text>
-
-            </Grid>
-
-        }
-        <HStack gap={'0.8rem'}>
-
-          <Image src={logo.src} alt="Tutreg Logo" width="30px" height="30px" />
-          <Heading as="h4" size="md">
-
-            tutreg.com
-          </Heading>
-        </HStack>
-      </Flex>, document.getElementById("live-timetable-legend")!)
-    }
-  </FullPage>);
+          </Flex>,
+          document.getElementById("live-timetable-legend")!,
+        )}
+    </FullPage>
+  );
 };
 
 export default Order;

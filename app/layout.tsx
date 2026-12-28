@@ -54,7 +54,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body suppressHydrationWarning>
         <ColorModeScript initialColorMode={colorModeConfig.initialColorMode} />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-9RW9HSMN26"
