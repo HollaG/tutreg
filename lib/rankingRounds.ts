@@ -1,65 +1,63 @@
-// When rankings exported from /order are saved, and which round they count for.
+// Which round a ranking made on /order counts for. Set in .env to when each round opens
+// and closes on EduRec, as "start,end" in Singapore time. Each is "YYYY-MM-DD HH:MM:SS",
+// or just "YYYY-MM-DD" for the start (0000) or end (2359) of that day. For example:
+//   NEXT_PUBLIC_ROUND_1="2027-01-12 09:00:00,2027-01-12 17:00:00"
+//
+// Students plan ahead, so rankings count for the earliest round that hasn't ended, even
+// if it hasn't started. Nothing is saved after the last round, or if no times are set.
 //
 // The API route uses this to decide the round. The browser only uses it to word the
-// notice and to skip pointless requests; the server never trusts the browser's round.
+// notice and to skip pointless requests.
 
-export type RankingSchedule = {
-  // The semester these dates belong to. If the site is configured for another
-  // semester, nothing is saved, so rankings can't be filed under the wrong one.
-  ay: string;
-  sem: string;
-  // ISO strings with an explicit +08:00 offset, e.g. "2027-01-31T12:00:00+08:00".
-  // Nothing is saved until all three are set.
-  collectionStart: string | null;
-  round1End: string | null;
-  round2End: string | null;
-};
-
-// Round 1 is open 12 Jan 0900-1700 and Round 2 is open 14 Jan 0900-1700. Saving starts
-// earlier, as students plan their rankings before Round 1 opens. Rankings
-// copied between the two count for Round 2. Update these each semester:
-// https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf
-export const RANKING_SCHEDULE: RankingSchedule = {
-  ay: "2026-2027",
-  sem: "2",
-  collectionStart: "2027-01-01T00:00:00+08:00",
-  round1End: "2027-01-12T17:00:00+08:00",
-  round2End: "2027-01-14T17:00:00+08:00",
-};
+// Written out in full, as Next.js can't fill in NEXT_PUBLIC_ names built at runtime.
+const ROUNDS = [
+  process.env.NEXT_PUBLIC_ROUND_1,
+  process.env.NEXT_PUBLIC_ROUND_2,
+];
 
 export type CollectionStatus =
   | { phase: "unscheduled" }
-  | { phase: "upcoming"; startsAt: Date }
-  | { phase: "open"; round: 1 | 2 }
+  | { phase: "open"; round: number }
   | { phase: "ended" };
 
-const SGT_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?\+08:00$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
-const parseTime = (value: string | null) =>
-  value && SGT_TIMESTAMP.test(value) ? Date.parse(value) : NaN;
+const parseTime = (value: string, defaultTime: string) => {
+  if (DATE.test(value)) return Date.parse(`${value}T${defaultTime}+08:00`);
+  if (DATE_TIME.test(value))
+    return Date.parse(`${value.replace(" ", "T")}+08:00`);
+  return NaN;
+};
 
-// Each boundary belongs to the period that it starts.
+const parseRound = (value: string, round: number) => {
+  const [start = "", end = "", ...rest] = value.split(",").map((x) => x.trim());
+  const startsAt = parseTime(start, "00:00:00");
+  const endsAt = parseTime(end, "23:59:59.999");
+  if (rest.length || !(startsAt < endsAt)) {
+    console.error(`NEXT_PUBLIC_ROUND_${round} is invalid: "${value}"`);
+    return null;
+  }
+  return { round, startsAt, endsAt };
+};
+
+// The scheduled rounds, earliest first. Empty if none are set or any is invalid.
+export const getRounds = (roundTimes: (string | undefined)[] = ROUNDS) => {
+  const rounds = roundTimes.flatMap((value, index) =>
+    value ? [parseRound(value, index + 1)] : [],
+  );
+  // One invalid round stops everything, or its rankings would count for the next one.
+  if (rounds.includes(null)) return [];
+  return rounds.filter((r) => r !== null).sort((a, b) => a.endsAt - b.endsAt);
+};
+
 export const getCollectionStatus = (
   now: Date = new Date(),
-  schedule: RankingSchedule = RANKING_SCHEDULE,
+  roundTimes: (string | undefined)[] = ROUNDS,
 ): CollectionStatus => {
-  const start = parseTime(schedule.collectionStart);
-  const round1End = parseTime(schedule.round1End);
-  const round2End = parseTime(schedule.round2End);
+  const rounds = getRounds(roundTimes);
+  if (!rounds.length) return { phase: "unscheduled" };
 
-  // Also false when any of the dates is missing or invalid (NaN).
-  const isValid = start < round1End && round1End < round2End;
-  if (
-    !isValid ||
-    schedule.ay !== process.env.NEXT_PUBLIC_AY ||
-    schedule.sem !== process.env.NEXT_PUBLIC_SEM
-  ) {
-    return { phase: "unscheduled" };
-  }
-
-  const time = now.getTime();
-  if (time < start) return { phase: "upcoming", startsAt: new Date(start) };
-  if (time < round1End) return { phase: "open", round: 1 };
-  if (time < round2End) return { phase: "open", round: 2 };
-  return { phase: "ended" };
+  const next = rounds.find((r) => now.getTime() < r.endsAt);
+  return next ? { phase: "open", round: next.round } : { phase: "ended" };
 };

@@ -9,6 +9,9 @@ const OPT_OUT_KEY = "rankingOptOut";
 const ID_PREFIX = "rankingBrowserId:";
 const ID_KEY = `${ID_PREFIX}${process.env.NEXT_PUBLIC_AY}:${process.env.NEXT_PUBLIC_SEM}`;
 
+const LAST_SAVED_KEY = `rankingLastSaved:${process.env.NEXT_PUBLIC_AY}:${process.env.NEXT_PUBLIC_SEM}`;
+
+const SAVE_DELAY_MS = 10000;
 const TIMEOUT_MS = 10000;
 
 export const isOptedOut = () => localStorage.getItem(OPT_OUT_KEY) !== null;
@@ -34,7 +37,7 @@ const send = async (method: "POST" | "DELETE", body: object) => {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    keepalive: true, // still sent if the user leaves for EduRec right after copying
+    keepalive: true, // still sent if the user is leaving the page
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const result: RankingResponse = await res.json();
@@ -42,18 +45,19 @@ const send = async (method: "POST" | "DELETE", body: object) => {
   return result;
 };
 
-let lastSaved: string | null = null;
+export const hasSavedRanking = () => {
+  try {
+    return localStorage.getItem(LAST_SAVED_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
 
 /** Saves the ranking in the background. Never throws or reports a failure. */
-export const saveRanking = (shareLink: string) => {
+const saveRanking = (ranking: string) => {
   enqueue(async () => {
-    const status = getCollectionStatus();
-    if (status.phase !== "open" || isOptedOut()) return;
-    if (!new URL(shareLink).searchParams.get("share")) return;
-
-    // Includes the round, as an unchanged ranking must be saved again in Round 2.
-    const submission = `${status.round}|${shareLink}`;
-    if (submission === lastSaved) return;
+    if (getCollectionStatus().phase !== "open" || isOptedOut()) return;
+    if (localStorage.getItem(LAST_SAVED_KEY) === ranking) return;
 
     let browserId = localStorage.getItem(ID_KEY);
     if (!browserId) {
@@ -61,15 +65,42 @@ export const saveRanking = (shareLink: string) => {
       localStorage.setItem(ID_KEY, browserId);
     }
 
-    const result = await send("POST", { browserId, shareLink });
-    if (result.data?.saved) lastSaved = submission;
+    const result = await send("POST", {
+      browserId,
+      ranking: JSON.parse(ranking),
+    });
+    if (result.data?.saved) localStorage.setItem(LAST_SAVED_KEY, ranking);
   }).catch(() => {});
+};
+
+let pendingRanking: string | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const savePending = () => {
+  clearTimeout(timer);
+  if (pendingRanking) saveRanking(pendingRanking);
+  pendingRanking = null;
+};
+
+/**
+ * Saves the ranking once it has stayed the same for a while, or when the user leaves the
+ * page. Replaces any ranking still waiting to be saved; null just cancels it.
+ *
+ * @param ranking JSON array of RankedClass
+ */
+export const queueRankingSave = (ranking: string | null) => {
+  clearTimeout(timer);
+  pendingRanking = ranking;
+  if (!ranking) return;
+  timer = setTimeout(savePending, SAVE_DELAY_MS);
+  // Adding the same listener again has no effect.
+  window.addEventListener("pagehide", savePending);
 };
 
 /** Deletes everything this browser has saved. Rejects if any of it might remain. */
 export const deleteSavedRankings = () =>
   enqueue(async () => {
-    lastSaved = null;
+    localStorage.removeItem(LAST_SAVED_KEY);
     for (const key of getIdKeys()) {
       await send("DELETE", { browserId: localStorage.getItem(key) });
       localStorage.removeItem(key);

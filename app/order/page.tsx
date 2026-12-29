@@ -81,10 +81,10 @@ import { RootState } from "../../types/types";
 import { ModulesResponseData } from "../../types/api";
 import { classesActions, ClassState } from "../../store/classesReducer";
 
-import { Option } from "../../types/types";
+import { ClassOverview, Option } from "../../types/types";
 import ResultContainer from "../../components/Sorted/ResultContainer";
 import RankingNotice from "../../components/RankingNotice";
-import { saveRanking } from "../../lib/rankingClient";
+import { useSaveRanking } from "../../hooks/useSaveRanking";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ImportResponseData } from "../../types/api";
@@ -93,6 +93,8 @@ import {
   generateLink,
   getModuleColor,
   tutregToNUSMods,
+  SEMESTER_LABEL,
+  getRoundMessage,
 } from "../../lib/functions";
 
 import { miscActions, MiscState } from "../../store/misc";
@@ -161,6 +163,10 @@ const ShareImportHandler = () => {
 };
 
 const Order = () => {
+  // Set after mounting, as this page is prerendered at build time.
+  const [roundMessage, setRoundMessage] = useState("");
+  useEffect(() => setRoundMessage(getRoundMessage()), []);
+
   const isBiggerThanXl = useBreakpointValue({ base: false, xl: true });
   const _miscState = useSelector((state: RootState) => state.misc);
   const [miscState, setMiscState] = useState<MiscState | null>(null);
@@ -523,11 +529,12 @@ const Order = () => {
 
   const [shareLink, setShareLink] = useState("");
   const { hasCopied, onCopy } = useClipboard(shareLink);
+  const [ranking, setRanking] = useState<ClassOverview[]>([]);
+  useSaveRanking(ranking);
 
   const clickedCopy = () => {
     setActiveStep(4);
     onCopy();
-    saveRanking(shareLink);
   };
 
   // handle onboarding stuff (TODO - add guide)
@@ -775,7 +782,10 @@ const Order = () => {
         )}
         <Alert status="success">
           <AlertIcon />
-          TutReg has been updated for AY26/27 Sem 2!
+          <Box>
+            TutReg has been updated for {SEMESTER_LABEL}!
+            {roundMessage && <Text>{roundMessage}</Text>}
+          </Box>
         </Alert>
         <CTA_GENERAL
           title="🥇 Rank your classes"
@@ -1023,6 +1033,7 @@ const Order = () => {
                         <ResultContainer
                           showAdditionalDetails={showAdditionalDetails}
                           setShareLink={setShareLink}
+                          setRanking={setRanking}
                         />
                       </Stack>
                     ) : (
@@ -1102,8 +1113,8 @@ const Order = () => {
 
                         <PopoverBody fontWeight={"normal"}>
                           The Tutreg Companion Extension helps you import the
-                          ranking of classes you just made above into EduRec with
-                          just two button presses.
+                          ranking of classes you just made above into EduRec
+                          with just two button presses.
                         </PopoverBody>
                         <PopoverFooter
                           display="flex"

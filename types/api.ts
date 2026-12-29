@@ -10,6 +10,7 @@ import type {
   ClassSwapRequest,
   ModuleCodeLessonType,
 } from "./types";
+import { RankingChoice } from "../lib/rankings";
 
 // /api/import
 export interface Data {
@@ -86,4 +87,39 @@ export type RankingResponse = {
   success: boolean;
   error?: string;
   data?: { saved: boolean };
+};
+
+// /api/rankings/demand
+export type ClassDemand = {
+  moduleCode: string;
+  lessonType: string;
+  classNo: string;
+  people: number; // browsers that ranked this class
+  inTop3: number;
+  averageRank: number;
+};
+
+export type DemandResponse = {
+  success: boolean;
+  error?: string;
+  data?: {
+    round: number;
+    totalRankings: number;
+    classes: ClassDemand[];
+    rankings: RankingChoice[][]; // The raw rankings, for debugging. Never include browser IDs or other sensitive info.
+  };
+};
+
+// /api/classes
+export type ClassSize = {
+  moduleCode: string;
+  lessonType: string;
+  classNo: string;
+  size: number;
+};
+
+export type ClassSizesResponse = {
+  success: boolean;
+  error?: string;
+  data?: ClassSize[];
 };

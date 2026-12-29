@@ -1,4 +1,4 @@
--- Rankings exported from /order. See lib/rankingRounds.ts for when they are saved.
+-- Rankings made on /order. See lib/rankingRounds.ts for when they are saved.
 -- There is no migration system: run this by hand against the site's database.
 -- On MariaDB, JSON is an alias for LONGTEXT, so JSON columns are read back as strings.
 CREATE TABLE ranking_submission (

@@ -9,13 +9,6 @@ import {
 } from "../lib/rankingClient";
 import { getCollectionStatus } from "../lib/rankingRounds";
 
-const formatStartDate = (date: Date) =>
-  date.toLocaleDateString("en-SG", {
-    day: "numeric",
-    month: "long",
-    timeZone: "Asia/Singapore",
-  });
-
 const readPreference = () => {
   try {
     return { optedOut: isOptedOut(), hasSaved: mayHaveSavedRankings() };
@@ -94,9 +87,7 @@ const RankingNotice = () => {
     content = (
       <>
         {hasFailed && "We couldn't save your choice. Please try again. "}
-        {status.phase === "upcoming"
-          ? `From ${formatStartDate(status.startsAt)}, we will save your ranking without your name to estimate class demand.`
-          : "We save your ranking without your name to estimate class demand."}{" "}
+        We save your ranking without your name to estimate class demand.{" "}
         {action("Don't save mine", optOut)}
       </>
     );

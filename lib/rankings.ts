@@ -1,118 +1,96 @@
-import type { LessonTypeAbbrevMap } from "../types/modules";
-import { canBeBidFor, encodeLessonTypeToShorthand } from "./functions";
+import type { ClassDemand } from "../types/api";
+import { canBeBidFor } from "./functions";
 
 // NUS allows at most 20 choices per round.
 export const MAX_CHOICES = 20;
-const MAX_LINK_LENGTH = 8192;
+const MAX_RANKED = 500;
 
-export type RankedClass = { course: string; type: string; classNo: string };
-
-export type RankingChoice = RankedClass & {
-  rank: number; // position across all courses, starting at 1
-  size: number | null; // null if the class was not in the database
-};
-
-export type ClassSizeRow = {
+// Same names and values as the classlist table, e.g. "Laboratory" rather than "LAB".
+export type RankedClass = {
   moduleCode: string;
   lessonType: string;
   classNo: string;
-  size: number;
+};
+
+export type RankingChoice = RankedClass & {
+  rank: number; // position across all courses, starting at 1
 };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
 
-const COURSE = /^[A-Z0-9]{2,20}$/;
-const LESSON_TYPE = /^[A-Z0-9-]{1,5}$/;
+const MODULE_CODE = /^[A-Z0-9]{2,20}$/;
+const LESSON_TYPE = /^[A-Za-z0-9 &/()-]{1,50}$/;
 const CLASS_NO = /^[A-Za-z0-9-]{1,20}$/;
 
-const classKey = ({ course, type, classNo }: RankedClass) =>
-  `${course}:${type}:${classNo}`;
+const matches = (pattern: RegExp, value: unknown): value is string =>
+  typeof value === "string" && pattern.test(value);
+
+const classKey = ({ moduleCode, lessonType, classNo }: RankedClass) =>
+  `${moduleCode}:${lessonType}:${classNo}`;
 
 /**
- * Reads the ranked classes out of a tutreg share link, in order and without duplicates.
+ * Checks a ranking sent by the browser, keeping its order and removing duplicates.
  *
- * Uses `share=` because `classes=` doesn't change when the ranking is dragged in
- * unlocked mode.
- *
- * @returns null if the link, or any class in it, is malformed. One bad class rejects
- * the whole link, as dropping it would shift the rank of every class after it.
+ * @returns null if it is empty or malformed. One bad class rejects the whole ranking, as
+ * dropping it would shift the rank of every class after it.
  */
-export const parseShareLink = (shareLink: unknown): RankedClass[] | null => {
-  if (typeof shareLink !== "string" || shareLink.length > MAX_LINK_LENGTH)
+export const parseRanking = (ranking: unknown): RankedClass[] | null => {
+  if (!Array.isArray(ranking) || !ranking.length || ranking.length > MAX_RANKED)
     return null;
-
-  let url: URL;
-  try {
-    url = new URL(shareLink);
-  } catch {
-    return null;
-  }
-  if (
-    url.protocol !== "https:" ||
-    url.host !== "tutreg.com" ||
-    url.pathname !== "/order"
-  )
-    return null;
-
-  const share = url.searchParams.get("share");
-  if (!share) return null;
 
   const classes = new Map<string, RankedClass>();
-  for (const entry of share.split(",")) {
-    const parts = entry.split(":");
-    if (parts.length !== 3) return null;
-
-    const course = parts[0].toUpperCase();
-    const type = parts[1].toUpperCase();
-    const classNo = parts[2];
+  for (const item of ranking) {
+    const { moduleCode, lessonType, classNo } = item ?? {};
     if (
-      !COURSE.test(course) ||
-      !LESSON_TYPE.test(type) ||
-      !CLASS_NO.test(classNo)
+      !matches(MODULE_CODE, moduleCode) ||
+      !matches(LESSON_TYPE, lessonType) ||
+      !matches(CLASS_NO, classNo)
     )
       return null;
 
-    const class_ = { course, type, classNo };
+    const class_ = { moduleCode, lessonType, classNo };
     if (!classes.has(classKey(class_))) classes.set(classKey(class_), class_);
   }
   return [...classes.values()];
 };
 
-/**
- * Turns the ranked classes into what is stored: the first 20 that can be bid for.
- *
- * Classes missing from `rows` are kept with a null size, as a course's rows briefly
- * disappear whenever it is re-imported.
- */
-export const buildChoices = (
-  ranked: RankedClass[],
-  rows: ClassSizeRow[],
-): RankingChoice[] => {
-  // Compare abbreviations, since those of unknown lesson types can't be decoded.
-  // A class has one row per weekly session, each with the same size.
-  const known = new Map<string, ClassSizeRow>();
-  for (const row of rows) {
-    const key = classKey({
-      course: row.moduleCode.toUpperCase(),
-      type: encodeLessonTypeToShorthand(
-        row.lessonType as keyof LessonTypeAbbrevMap,
-      ),
-      classNo: row.classNo,
-    });
-    if (!known.has(key)) known.set(key, row);
+/** Turns the ranked classes into what is stored: the first 20 that can be bid for. */
+export const buildChoices = (ranked: RankedClass[]): RankingChoice[] =>
+  ranked
+    .filter(({ moduleCode, lessonType }) => canBeBidFor(moduleCode, lessonType))
+    .slice(0, MAX_CHOICES)
+    .map((class_, index) => ({ ...class_, rank: index + 1 }));
+
+// The totals are public, so classes that only a few people ranked are left out.
+export const MIN_PEOPLE = 3;
+
+/** Totals the saved rankings for each class, most wanted first. */
+export const summariseDemand = (rankings: RankingChoice[][]): ClassDemand[] => {
+  const totals = new Map<string, ClassDemand & { rankSum: number }>();
+  for (const { moduleCode, lessonType, classNo, rank } of rankings.flat()) {
+    const key = classKey({ moduleCode, lessonType, classNo });
+    const total = totals.get(key) ?? {
+      moduleCode,
+      lessonType,
+      classNo,
+      people: 0,
+      inTop3: 0,
+      averageRank: 0,
+      rankSum: 0,
+    };
+    total.people += 1;
+    total.inTop3 += rank <= 3 ? 1 : 0;
+    total.rankSum += rank;
+    totals.set(key, total);
   }
 
-  return ranked
-    .map((class_) => ({ class_, row: known.get(classKey(class_)) }))
-    .filter(({ class_, row }) =>
-      canBeBidFor(class_.course, row?.lessonType ?? class_.type),
-    )
-    .slice(0, MAX_CHOICES)
-    .map(({ class_, row }, index) => ({
-      ...class_,
-      rank: index + 1,
-      size: row?.size ?? null,
-    }));
+  return [...totals.values()]
+    .filter(({ people }) => people >= MIN_PEOPLE)
+    .map(({ rankSum, ...total }) => ({
+      ...total,
+      averageRank: Math.round((rankSum / total.people) * 10) / 10,
+    }))
+    .sort((a, b) => b.people - a.people || a.averageRank - b.averageRank);
 };

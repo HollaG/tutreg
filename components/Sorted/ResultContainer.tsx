@@ -49,7 +49,8 @@ const options = [
 const ResultContainer: React.FC<{
   showAdditionalDetails: boolean;
   setShareLink: React.Dispatch<React.SetStateAction<string>>;
-}> = ({ showAdditionalDetails, setShareLink }) => {
+  setRanking: React.Dispatch<React.SetStateAction<ClassOverview[]>>;
+}> = ({ showAdditionalDetails, setShareLink, setRanking }) => {
   const { moduleOrder, selectedClasses, colorMap } = useSelector(
     (state: RootState) => state.classesInfo
   );
@@ -181,9 +182,10 @@ const ResultContainer: React.FC<{
     }
   };
 
-  // update the link whenever holderarray changes
+  // update the link and saved ranking whenever holderarray changes
   useEffect(() => {
     setShareLink(encodeRank(holderArray, moduleOrder, selectedClasses));
+    setRanking(holderArray);
   }, [holderArray]);
 
   return (
