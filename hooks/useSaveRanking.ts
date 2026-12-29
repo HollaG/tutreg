@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { hasSavedRanking, queueRankingSave } from "../lib/rankingClient";
 import { ClassOverview, RootState } from "../types/types";
 
-/** Saves the ranking whenever the user changes it, including by dragging. */
+/** Saves the ranking whenever the user changes it, including by dragging or removing classes. */
 export const useSaveRanking = (ranking: ClassOverview[]) => {
   const classesInfo = useSelector((state: RootState) => state.classesInfo);
 
@@ -31,7 +31,9 @@ export const useSaveRanking = (ranking: ClassOverview[]) => {
   );
 
   useEffect(() => {
-    if (serialised === "[]") return queueRankingSave(null);
+    // The ranking is always empty until the page has worked it out. After that, empty
+    // means the user removed every class, so the saved ranking should go too.
+    if (isFirst.current && serialised === "[]") return;
 
     const ignore = isFirst.current && ignoreFirst;
     isFirst.current = false;

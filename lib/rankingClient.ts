@@ -61,6 +61,7 @@ const saveRanking = (ranking: string) => {
 
     let browserId = localStorage.getItem(ID_KEY);
     if (!browserId) {
+      if (ranking === "[]") return; // nothing was ever saved, so nothing to remove
       browserId = crypto.randomUUID();
       localStorage.setItem(ID_KEY, browserId);
     }
@@ -84,14 +85,13 @@ const savePending = () => {
 
 /**
  * Saves the ranking once it has stayed the same for a while, or when the user leaves the
- * page. Replaces any ranking still waiting to be saved; null just cancels it.
+ * page. Replaces any ranking still waiting to be saved.
  *
- * @param ranking JSON array of RankedClass
+ * @param ranking JSON array of RankedClass. An empty array removes this round's ranking.
  */
-export const queueRankingSave = (ranking: string | null) => {
+export const queueRankingSave = (ranking: string) => {
   clearTimeout(timer);
   pendingRanking = ranking;
-  if (!ranking) return;
   timer = setTimeout(savePending, SAVE_DELAY_MS);
   // Adding the same listener again has no effect.
   window.addEventListener("pagehide", savePending);

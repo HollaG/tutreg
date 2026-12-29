@@ -29,13 +29,22 @@ export async function POST(req: Request) {
 
   const choices = buildChoices(ranked);
   const status = getCollectionStatus();
-  if (!choices.length || status.phase !== "open")
+  if (status.phase !== "open")
     return respond(200, { success: true, data: { saved: false } });
 
   const ay = process.env.NEXT_PUBLIC_AY;
   const sem = process.env.NEXT_PUBLIC_SEM;
 
   try {
+    // Nothing left to bid for, so remove this round's ranking. Other rounds are kept.
+    if (!choices.length) {
+      await executeQuery({
+        query: `DELETE FROM ranking_submission WHERE browser_id = ? AND ay = ? AND sem = ? AND round = ?`,
+        values: [browserId, ay, sem, status.round],
+      });
+      return respond(200, { success: true, data: { saved: true } });
+    }
+
     // Only `choices` is updated, so later changes keep the faculty, year and outcome.
     await executeQuery({
       query: `INSERT INTO ranking_submission (browser_id, ay, sem, round, choices) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE choices = VALUES(choices)`,

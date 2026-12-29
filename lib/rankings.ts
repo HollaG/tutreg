@@ -33,12 +33,11 @@ const classKey = ({ moduleCode, lessonType, classNo }: RankedClass) =>
 /**
  * Checks a ranking sent by the browser, keeping its order and removing duplicates.
  *
- * @returns null if it is empty or malformed. One bad class rejects the whole ranking, as
+ * @returns null if it is malformed. It may be empty. One bad class rejects the whole ranking, as
  * dropping it would shift the rank of every class after it.
  */
 export const parseRanking = (ranking: unknown): RankedClass[] | null => {
-  if (!Array.isArray(ranking) || !ranking.length || ranking.length > MAX_RANKED)
-    return null;
+  if (!Array.isArray(ranking) || ranking.length > MAX_RANKED) return null;
 
   const classes = new Map<string, RankedClass>();
   for (const item of ranking) {
