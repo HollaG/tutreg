@@ -75,6 +75,7 @@ import {
   cleanArrayString,
   formatTimeElapsed,
   encodeLessonTypeToShorthand,
+  SEMESTER_LABEL,
 } from "../../lib/functions";
 
 import { miscActions } from "../../store/misc";
@@ -130,12 +131,12 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
       setUser(state.user);
       // populate the user swaps
       const self = props.openSwaps.filter(
-        (swapData) => swapData.swap.from_t_id === state.user?.id
+        (swapData) => swapData.swap.from_t_id === state.user?.id,
       );
 
       // remove the user swaps from the open swaps
       const open = props.openSwaps.filter(
-        (swapData) => swapData.swap.from_t_id !== state.user?.id
+        (swapData) => swapData.swap.from_t_id !== state.user?.id,
       );
       setAllSwapData({
         openSwaps: open,
@@ -161,7 +162,7 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
 
   // Control the swap data visible to the user
   const [_visibleSwaps, setVisibleSwaps] = useState<GetSwapClassesData[]>(
-    props.openSwaps.slice(0, SWAP_VISIBLE_AMOUNT)
+    props.openSwaps.slice(0, SWAP_VISIBLE_AMOUNT),
   );
 
   // allow for filtering
@@ -190,7 +191,7 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
         ...prev,
 
         selfSwaps: prev.selfSwaps.filter(
-          (swapData) => swapData.swap.swapId !== deletingSwapId
+          (swapData) => swapData.swap.swapId !== deletingSwapId,
         ),
       }));
     } else {
@@ -208,18 +209,18 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
   const lessonTypes: LessonType[] = [
     ...new Set(
       allSwapsData.openSwaps.flatMap((swapData) =>
-        swapData.drawnClasses.map((class_) => class_.lessonType)
-      )
+        swapData.drawnClasses.map((class_) => class_.lessonType),
+      ),
     ),
   ];
 
-  const [selectedLessonTypes, setSelectedLessonTypes] = useState<
-    LessonType[]
-  >([]);
+  const [selectedLessonTypes, setSelectedLessonTypes] = useState<LessonType[]>(
+    [],
+  );
   const menuItemClicked = (lessonType: LessonType) => {
     if (selectedLessonTypes.includes(lessonType)) {
       setSelectedLessonTypes(
-        selectedLessonTypes.filter((type) => type !== lessonType)
+        selectedLessonTypes.filter((type) => type !== lessonType),
       );
     } else {
       setSelectedLessonTypes([...selectedLessonTypes, lessonType]);
@@ -251,15 +252,9 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
         return terms.every((term) => {
           return swapData.drawnClasses.some((class_) => {
             return (
-              class_.moduleCode
-                .toLowerCase()
-                .includes(term.toLowerCase()) ||
-              class_.lessonType
-                .toLowerCase()
-                .includes(term.toLowerCase()) ||
-              class_.classNo
-                .toLowerCase()
-                .includes(term.toLowerCase())
+              class_.moduleCode.toLowerCase().includes(term.toLowerCase()) ||
+              class_.lessonType.toLowerCase().includes(term.toLowerCase()) ||
+              class_.classNo.toLowerCase().includes(term.toLowerCase())
             );
           });
         });
@@ -306,8 +301,8 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
     if (selectedLessonTypes.length > 0) {
       t = t.filter((swapData) =>
         swapData.drawnClasses.find((class_) =>
-          selectedLessonTypes.includes(class_.lessonType)
-        )
+          selectedLessonTypes.includes(class_.lessonType),
+        ),
       );
     }
 
@@ -437,8 +432,9 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
 
   // we actually set it as type TimetableLessonEntry but TimetableLessonEntry <: FullInfo
   const [userRequest, setUserRequest] = useState<FullInfo | null>(null);
-  const [interactedSwap, setInteractedSwap] =
-    useState<ClassSwapRequest | null>(null);
+  const [interactedSwap, setInteractedSwap] = useState<ClassSwapRequest | null>(
+    null,
+  );
 
   const beforeRequestSwap = (info: FullInfo, swap: ClassSwapRequest) => {
     // don't allow the user to request his own class
@@ -509,7 +505,7 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
 
   // Listener to update the list of requested swaps whenever a request changes
   const [requestedSwaps, setRequestedSwaps] = useState<GetSwapClassesData[]>(
-    []
+    [],
   );
   useEffect(() => {
     if (!user) return;
@@ -521,139 +517,122 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
         if (!ids) return;
         setRequestedSwaps(
           allSwapsData.openSwaps.filter((s) =>
-            ids.includes(s.swap.swapId.toString())
-          )
+            ids.includes(s.swap.swapId.toString()),
+          ),
         );
       },
     });
     return () => unsubscribe();
   }, [user]);
-  return (<ContainedPage>
-    <Stack spacing={5} h="100%">
-      <Alert status='success'>
-        <AlertIcon />
-        The swap feature is now in beta testing for AY26/27 Sem 1. Do give it a try and provide feedback!
-        <div style={{ flex: 1 }}></div>
-        <Link
-          // as={NextLink}
-          isExternal
-          href="https://forms.gle/BUKeoGLq5SQ9Kg8W9"
-          // open in new window
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Button
-            size="xs"
-            mr={2}
-            colorScheme="green"
+  return (
+    <ContainedPage>
+      <Stack spacing={5} h="100%">
+        <Alert status="success">
+          <AlertIcon />
+          The swap feature is now released for {SEMESTER_LABEL}. Do give it a
+          try and provide feedback!
+          <div style={{ flex: 1 }}></div>
+          <Link
+            // as={NextLink}
+            isExternal
+            href="https://forms.gle/BUKeoGLq5SQ9Kg8W9"
+            // open in new window
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Feedback <ExternalLinkIcon ml={1} />
-          </Button>
-        </Link>
-
-      </Alert>
-      <CTA_GENERAL
-        title="🤝 Swap classes with others"
-        description="Got CourseRekt? Need to swap a class? Find someone to swap with here! Create a swap request and get notified through Telegram when another person requests your class."
-        image={SwapImage}
-        ButtonLeft={
-          <Button
-            // rounded={"full"}
-            // size={"lg"}
-            fontWeight={"normal"}
-            px={6}
-            colorScheme={"blue"}
-            onClick={() => router.push("/swap/create")}
-            leftIcon={<AddIcon />}
-          >
-            Create request
-          </Button>
-        }
-        ButtonRight={HOW_IT_WORKS}
-      />
-
-      <Tabs
-        variant="soft-rounded"
-        colorScheme="blue"
-        isFitted
-        index={tabIndex}
-        onChange={handleTabsChange}
-        ref={infiniteScrollRef}
-      >
-        <TabList>
-          <Tab>All ({allSwapsData?.openSwaps.length})</Tab>
-          {user && (
-            <Tab>Created ({allSwapsData?.selfSwaps.length})</Tab>
-          )}
-          {user && <Tab> Requested ({requestedSwaps.length})</Tab>}
-        </TabList>
-
-        <TabPanels
-          // borderLeft={"1px solid"}
-          // borderRight={"1px solid"}
-          // borderBottom={"1px solid"}
-          borderColor={borderColor}
-        >
-          <TabPanel>
-            <Flex mb={4}>
-              <InputGroup size="sm">
-                <Input
-                  // type="search"
-                  placeholder="Search for anything..."
-                  value={searchText}
-                  onChange={(e) =>
-                    setSearchText(e.target.value)
-                  }
-                />
-                <InputRightElement>
-                  {searchQuery !== searchText && (
-                    <Spinner size="xs" />
-                  )}
-                </InputRightElement>
-              </InputGroup>
-              <Menu closeOnSelect={false}>
-                <MenuButton
-                  as={Button}
-                  rightIcon={<ChevronDownIcon />}
-                  size="sm"
-                  ml={2}
-                  flexShrink={0}
-                >
-                  Type
-                </MenuButton>
-                <MenuList>
-                  <MenuOptionGroup
-                    title="Select type"
-                    type="checkbox"
-                  >
-                    {lessonTypes.map((type, i) => (
-                      <MenuItemOption
-                        key={i}
-                        value={type}
-                        onClick={() =>
-                          menuItemClicked(type)
-                        }
-                      >
-                        {type}
-                      </MenuItemOption>
-                    ))}
-                  </MenuOptionGroup>
-                </MenuList>
-              </Menu>
-            </Flex>
-
-            <InfiniteScroll
-              dataLength={visibleSwaps?.length || 0}
-              next={handleLoadMore}
-              hasMore={
-                (allSwapsData?.openSwaps.length || 0) >
-                visibleAmount
-              }
-              loader={<Loading />}
-              endMessage={<Ended scrollTo={infiniteScrollRef} />}
+            <Button size="xs" mr={2} colorScheme="green">
+              Feedback <ExternalLinkIcon ml={1} />
+            </Button>
+          </Link>
+        </Alert>
+        <CTA_GENERAL
+          title="🤝 Swap classes with others"
+          description="Got CourseRekt? Need to swap a class? Find someone to swap with here! Create a swap request and get notified through Telegram when another person requests your class."
+          image={SwapImage}
+          ButtonLeft={
+            <Button
+              // rounded={"full"}
+              // size={"lg"}
+              fontWeight={"normal"}
+              px={6}
+              colorScheme={"blue"}
+              onClick={() => router.push("/swap/create")}
+              leftIcon={<AddIcon />}
             >
-              <Stack spacing={6} divider={<Divider />}>
-                {/* {swapData?.openSwaps.map((swap, index) => (
+              Create request
+            </Button>
+          }
+          ButtonRight={HOW_IT_WORKS}
+        />
+
+        <Tabs
+          variant="soft-rounded"
+          colorScheme="blue"
+          isFitted
+          index={tabIndex}
+          onChange={handleTabsChange}
+          ref={infiniteScrollRef}
+        >
+          <TabList>
+            <Tab>All ({allSwapsData?.openSwaps.length})</Tab>
+            {user && <Tab>Created ({allSwapsData?.selfSwaps.length})</Tab>}
+            {user && <Tab> Requested ({requestedSwaps.length})</Tab>}
+          </TabList>
+
+          <TabPanels
+            // borderLeft={"1px solid"}
+            // borderRight={"1px solid"}
+            // borderBottom={"1px solid"}
+            borderColor={borderColor}
+          >
+            <TabPanel>
+              <Flex mb={4}>
+                <InputGroup size="sm">
+                  <Input
+                    // type="search"
+                    placeholder="Search for anything..."
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                  />
+                  <InputRightElement>
+                    {searchQuery !== searchText && <Spinner size="xs" />}
+                  </InputRightElement>
+                </InputGroup>
+                <Menu closeOnSelect={false}>
+                  <MenuButton
+                    as={Button}
+                    rightIcon={<ChevronDownIcon />}
+                    size="sm"
+                    ml={2}
+                    flexShrink={0}
+                  >
+                    Type
+                  </MenuButton>
+                  <MenuList>
+                    <MenuOptionGroup title="Select type" type="checkbox">
+                      {lessonTypes.map((type, i) => (
+                        <MenuItemOption
+                          key={i}
+                          value={type}
+                          onClick={() => menuItemClicked(type)}
+                        >
+                          {type}
+                        </MenuItemOption>
+                      ))}
+                    </MenuOptionGroup>
+                  </MenuList>
+                </Menu>
+              </Flex>
+
+              <InfiniteScroll
+                dataLength={visibleSwaps?.length || 0}
+                next={handleLoadMore}
+                hasMore={(allSwapsData?.openSwaps.length || 0) > visibleAmount}
+                loader={<Loading />}
+                endMessage={<Ended scrollTo={infiniteScrollRef} />}
+              >
+                <Stack spacing={6} divider={<Divider />}>
+                  {/* {swapData?.openSwaps.map((swap, index) => (
                                     <SwapCard
                                         hasRequestedSwap={hasRequestedSwap}
                                         requestSwap={requestSwap}
@@ -662,42 +641,33 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
                                         user={user}
                                     />
                                 ))} */}
-                {visibleSwaps?.map((swapData, index) => (
-                  <SwapCard
-                    key={index}
-                    swap={swapData.swap}
-                    swapData={swapData}
-                    user={user}
-                    RequestButton={
-                      <RequestButton
-                        size="xs"
-                        onClick={(option) => {
-                          beforeRequestSwap(
-                            option,
-                            swapData.swap
-                          );
-                        }}
-                        options={
-                          swapData.desiredClasses
-                        }
-                      />
-                    }
-                    onRequest={(option) =>
-                      beforeRequestSwap(
-                        option,
-                        swapData.swap
-                      )
-                    }
-                  />
-                ))}
-              </Stack>
-            </InfiniteScroll>
-          </TabPanel>
-          {user && (
-            <TabPanel>
-              <Stack spacing={6} divider={<Divider />}>
-                {allSwapsData?.selfSwaps.map(
-                  (swapData, index) => (
+                  {visibleSwaps?.map((swapData, index) => (
+                    <SwapCard
+                      key={index}
+                      swap={swapData.swap}
+                      swapData={swapData}
+                      user={user}
+                      RequestButton={
+                        <RequestButton
+                          size="xs"
+                          onClick={(option) => {
+                            beforeRequestSwap(option, swapData.swap);
+                          }}
+                          options={swapData.desiredClasses}
+                        />
+                      }
+                      onRequest={(option) =>
+                        beforeRequestSwap(option, swapData.swap)
+                      }
+                    />
+                  ))}
+                </Stack>
+              </InfiniteScroll>
+            </TabPanel>
+            {user && (
+              <TabPanel>
+                <Stack spacing={6} divider={<Divider />}>
+                  {allSwapsData?.selfSwaps.map((swapData, index) => (
                     <SwapCard
                       key={index}
                       swap={swapData.swap}
@@ -709,9 +679,7 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
                           colorScheme={"red"}
                           onClick={(e) => {
                             e.stopPropagation();
-                            promptDelete(
-                              swapData.swap.swapId
-                            );
+                            promptDelete(swapData.swap.swapId);
                           }}
                         >
                           {" "}
@@ -719,38 +687,38 @@ const Swap = (props: { openSwaps: GetSwapClassesData[] }) => {
                         </Button>
                       }
                     />
-                  )
-                )}
-              </Stack>
-            </TabPanel>
-          )}
-          {user && (
-            <TabPanel>
-              <Stack spacing={6} divider={<Divider />}>
-                {requestedSwaps.map((swapData, index) => (
-                  <SwapCard
-                    key={index}
-                    swap={swapData.swap}
-                    swapData={swapData}
-                    user={user}
-                  />
-                ))}
-              </Stack>
-            </TabPanel>
-          )}
-        </TabPanels>
-      </Tabs>
-      <ConfirmDelete {...disclosure} cb={handleDelete} />
-      <RequestAlert
-        isOpen={isRequestOpen}
-        cancelRef={cancelRequestRef}
-        onClose={onRequestClose}
-        onConfirm={liveRequestSwap}
-        swap={interactedSwap}
-        userRequest={userRequest}
-      />
-    </Stack>
-  </ContainedPage>);
+                  ))}
+                </Stack>
+              </TabPanel>
+            )}
+            {user && (
+              <TabPanel>
+                <Stack spacing={6} divider={<Divider />}>
+                  {requestedSwaps.map((swapData, index) => (
+                    <SwapCard
+                      key={index}
+                      swap={swapData.swap}
+                      swapData={swapData}
+                      user={user}
+                    />
+                  ))}
+                </Stack>
+              </TabPanel>
+            )}
+          </TabPanels>
+        </Tabs>
+        <ConfirmDelete {...disclosure} cb={handleDelete} />
+        <RequestAlert
+          isOpen={isRequestOpen}
+          cancelRef={cancelRequestRef}
+          onClose={onRequestClose}
+          onConfirm={liveRequestSwap}
+          swap={interactedSwap}
+          userRequest={userRequest}
+        />
+      </Stack>
+    </ContainedPage>
+  );
 };
 
 export default Swap;

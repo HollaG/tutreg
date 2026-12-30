@@ -6,6 +6,7 @@ import {
   Button,
   Center,
   Container,
+  Divider,
   Flex,
   Heading,
   Icon,
@@ -13,10 +14,18 @@ import {
   InputGroup,
   InputLeftAddon,
   InputRightElement,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
   Stack,
   Text,
   Tooltip,
   useClipboard,
+  useDisclosure,
 } from "@chakra-ui/react";
 import { Select } from "chakra-react-select";
 import { useEffect, useMemo, useState } from "react";
@@ -29,6 +38,7 @@ import {
   encodeLessonTypeToShorthand,
   getModuleColorWithShade,
 } from "../../lib/functions";
+import { BALLOTING_GUIDE } from "../../lib/ballotingGuide";
 import { classesActions } from "../../store/classesReducer";
 import { LessonTypeAbbrevMap } from "../../types/modules";
 import { ClassOverview, Option, RootState } from "../../types/types";
@@ -49,14 +59,16 @@ const options = [
 const ResultContainer: React.FC<{
   showAdditionalDetails: boolean;
   setShareLink: React.Dispatch<React.SetStateAction<string>>;
-}> = ({ showAdditionalDetails, setShareLink }) => {
+  setRanking: React.Dispatch<React.SetStateAction<ClassOverview[]>>;
+}> = ({ showAdditionalDetails, setShareLink, setRanking }) => {
   const { moduleOrder, selectedClasses, colorMap } = useSelector(
-    (state: RootState) => state.classesInfo
+    (state: RootState) => state.classesInfo,
   );
   const copiedModuleOrder = useMemo(() => [...moduleOrder], [moduleOrder]);
   const [value, setValue] = useState<Option>(options[0]);
 
   const [decouple, setDecouple] = useState(false);
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [holderArray, setHolderArray] = useState<ClassOverview[]>([]);
 
@@ -75,7 +87,7 @@ const ResultContainer: React.FC<{
           Number(prevVal) > selectedClasses[currentVal].length
             ? prevVal
             : selectedClasses[currentVal].length,
-        0
+        0,
       );
 
       const columnNumber = copiedModuleOrder.length;
@@ -95,18 +107,14 @@ const ResultContainer: React.FC<{
           const module_ = copiedModuleOrder[j];
 
           // add each mod's highest ranked class to the holderArray if it exists
-          if (
-            selectedClasses[module_] &&
-            selectedClasses[module_][reverse]
-          )
+          if (selectedClasses[module_] && selectedClasses[module_][reverse])
             tempHolderArray.push(selectedClasses[module_][reverse]);
         }
       }
     } else if (value.value === "vacancy") {
       const vacancyModuleOrder = copiedModuleOrder.sort(
         (a, b) =>
-          selectedClasses?.[a]?.[0]?.size -
-          selectedClasses?.[b]?.[0]?.size
+          selectedClasses?.[a]?.[0]?.size - selectedClasses?.[b]?.[0]?.size,
       );
 
       // highest number is the number of rows of the 2d matrix
@@ -115,7 +123,7 @@ const ResultContainer: React.FC<{
           Number(prevVal) > selectedClasses[currentVal].length
             ? prevVal
             : selectedClasses[currentVal].length,
-        0
+        0,
       );
 
       const columnNumber = vacancyModuleOrder.length;
@@ -135,10 +143,7 @@ const ResultContainer: React.FC<{
           const module_ = vacancyModuleOrder[j];
 
           // add each mod's highest ranked class to the holderArray if it exists
-          if (
-            selectedClasses[module_] &&
-            selectedClasses[module_][reverse]
-          )
+          if (selectedClasses[module_] && selectedClasses[module_][reverse])
             tempHolderArray.push(selectedClasses[module_][reverse]);
         }
       }
@@ -181,9 +186,10 @@ const ResultContainer: React.FC<{
     }
   };
 
-  // update the link whenever holderarray changes
+  // update the link and saved ranking whenever holderarray changes
   useEffect(() => {
     setShareLink(encodeRank(holderArray, moduleOrder, selectedClasses));
+    setRanking(holderArray);
   }, [holderArray]);
 
   return (
@@ -212,7 +218,48 @@ const ResultContainer: React.FC<{
             </Button>
           </Tooltip>
         </Box>
+        <Button size="sm" ml={1} flexShrink={0} onClick={onOpen}>
+          Learn more
+        </Button>
       </Flex>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        size="3xl"
+        scrollBehavior="inside"
+      >
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>How is this ranking computed?</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Stack spacing={3}>
+              <Heading size="md">TLDR</Heading>
+              <Text>
+                Ranking is done using a &quot;zig-zag&quot; system: first we go
+                through your courses in order and take your 1st choice for each.
+                Then we go through them in reverse for your 2nd choices,
+                forwards again for your 3rd choices, and so on. You&apos;re less
+                likely to get the 1st choices that are ranked lower, so those
+                courses get their backup choices sooner.
+              </Text>
+              <Text>
+                Unsatisfied with the ranking? You can unlock the ranking and
+                manually reorder your classes. Note that new classes added will
+                not be reflected in the ranking when unlocked.
+              </Text>
+              <Divider my={2} />
+
+              <Text whiteSpace="break-spaces">{BALLOTING_GUIDE}</Text>
+            </Stack>
+          </ModalBody>
+          <ModalFooter>
+            <Button colorScheme="blue" onClick={onClose}>
+              Close
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
       <List
         values={holderArray}
         onChange={dragHandler}
@@ -254,9 +301,7 @@ const ResultContainer: React.FC<{
                   data-movable-handle
                   cursor={isDragged ? "grabbing" : "grab"}
                 >
-                  {decouple && (
-                    <DragHandleIcon tabIndex={-1} />
-                  )}
+                  {decouple && <DragHandleIcon tabIndex={-1} />}
                   <Box flex={1} mx={3}>
                     <Text
                       fontWeight={"semibold"}
@@ -267,7 +312,7 @@ const ResultContainer: React.FC<{
                         viewBox="0 0 200 200"
                         color={getModuleColorWithShade(
                           colorMap,
-                          `${value.moduleCode}: ${value.lessonType}`
+                          `${value.moduleCode}: ${value.lessonType}`,
                         )}
                         mr={2}
                       >
@@ -276,53 +321,34 @@ const ResultContainer: React.FC<{
                           d="M 100, 100 m -75, 0 a 75,75 0 1,0 150,0 a 75,75 0 1,0 -150,0"
                         />
                       </Icon>
-                      {(index || 0) + 1}.{" "}
-                      {value.moduleCode}{" "}
+                      {(index || 0) + 1}. {value.moduleCode}{" "}
                       {encodeLessonTypeToShorthand(
-                        (value.lessonType as keyof LessonTypeAbbrevMap) ||
-                        ""
+                        (value.lessonType as keyof LessonTypeAbbrevMap) || "",
                       )}{" "}
                       [{value.classNo}]
                     </Text>
                     {showAdditionalDetails && (
                       <>
                         <Text>{value.moduleName}</Text>
-                        <Text>
-                          {value.classes[0].size}{" "}
-                          vacancies
-                        </Text>
+                        <Text>{value.classes[0].size} vacancies</Text>
                         <Text mb={2}>
                           {" "}
                           Weeks{" "}
                           {combineNumbers(
                             value.classes[0].weeks
                               .toString()
-                              .replace(
-                                /\[|\]/g,
-                                ""
-                              )
-                              .split(",")
+                              .replace(/\[|\]/g, "")
+                              .split(","),
                           )}
                         </Text>
-                        {(value?.classes || []).map(
-                          (classSel, index) => (
-                            <Box key={index}>
-                              <Text>
-                                {classSel.day}{" "}
-                                {
-                                  classSel.startTime
-                                }
-                                -
-                                {
-                                  classSel.endTime
-                                }{" "}
-                                (
-                                {classSel.venue}
-                                )
-                              </Text>
-                            </Box>
-                          )
-                        )}
+                        {(value?.classes || []).map((classSel, index) => (
+                          <Box key={index}>
+                            <Text>
+                              {classSel.day} {classSel.startTime}-
+                              {classSel.endTime} ({classSel.venue})
+                            </Text>
+                          </Box>
+                        ))}
                       </>
                     )}
                   </Box>
@@ -332,10 +358,12 @@ const ResultContainer: React.FC<{
           </Box>
         )}
       />
-      {decouple && <Alert status="warning">
-        <AlertIcon />
-        Decouple mode active. Displayed timetable will not be accurate.
-      </Alert>}
+      {decouple && (
+        <Alert status="warning">
+          <AlertIcon />
+          Decouple mode active. Displayed timetable will not be accurate.
+        </Alert>
+      )}
     </Stack>
   );
 };

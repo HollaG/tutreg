@@ -67,8 +67,8 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
     } else {
       dispatch(
         classesActions.changeModuleCodeLessonTypeOrder(
-          arrayMove(data.moduleOrder, oldIndex, newIndex)
-        )
+          arrayMove(data.moduleOrder, oldIndex, newIndex),
+        ),
       );
     }
   };
@@ -132,10 +132,7 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                     >
                       <Icon
                         viewBox="0 0 200 200"
-                        color={getModuleColorWithShade(
-                          data.colorMap,
-                          value
-                        )}
+                        color={getModuleColorWithShade(data.colorMap, value)}
                         mr={2}
                       >
                         <path
@@ -149,9 +146,9 @@ const ModuleSortContainer: React.FC<{ showAdditionalDetails: boolean }> = ({
                     {showAdditionalDetails && (
                       <Text>
                         {getVacanciesForAllLessons(
-                          data.totalModuleCodeLessonTypeMap[
-                            value
-                          ]?.map((e) => e.size)
+                          data.totalModuleCodeLessonTypeMap[value]?.map(
+                            (e) => e.size,
+                          ),
                         )}{" "}
                         vacancies / slot (Rd 1)
                       </Text>

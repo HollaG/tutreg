@@ -15,6 +15,31 @@ import {
   Weeks,
 } from "../types/modules";
 import { ClassOverview, ModuleCodeLessonType } from "../types/types";
+import { getRounds } from "./rankingRounds";
+
+// The current semester for display, e.g. "AY26/27 Sem 2"
+export const SEMESTER_LABEL = `AY${process.env.NEXT_PUBLIC_AY?.replace(
+  /^20(\d\d)-20(\d\d)$/,
+  "$1/$2",
+)} Sem ${process.env.NEXT_PUBLIC_SEM}`;
+
+const formatRoundTime = (time: number) =>
+  new Date(time).toLocaleString("en-SG", {
+    timeZone: "Asia/Singapore",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+// When the current round closes, or the next one opens. Empty after the last round.
+export const getRoundMessage = (now: Date = new Date()) => {
+  const next = getRounds().find((r) => now.getTime() < r.endsAt);
+  if (!next) return "";
+  return now.getTime() < next.startsAt
+    ? `Round ${next.round} opens on ${formatRoundTime(next.startsAt)}`
+    : `Round ${next.round} closes on ${formatRoundTime(next.endsAt)}`;
+};
 
 export const LESSON_TYPE_ABBREV = {
   "Design Lecture": "DLEC",
@@ -22,6 +47,7 @@ export const LESSON_TYPE_ABBREV = {
   Lecture: "LEC",
   "Packaged Lecture": "PLEC",
   "Packaged Tutorial": "PTUT",
+  "Packaged Laboratory": "PLAB",
   Recitation: "REC",
   "Sectional Teaching": "SEC",
   "Seminar-Style Module Class": "SEM",
@@ -37,6 +63,7 @@ export const LESSON_TYPE_FULL = {
   LEC: "Lecture",
   PLEC: "Packaged Lecture",
   PTUT: "Packaged Tutorial",
+  PLAB: "Packaged Laboratory",
   REC: "Recitation",
   SEC: "Sectional Teaching",
   SEM: "Seminar-Style Module Class",
